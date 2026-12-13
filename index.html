@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Priorities">
+<meta name="theme-color" content="#f5f3ee">
+<title>Ultimate To-Do List</title>
+<style>
+  :root{
+    --paper:#f5f3ee; --card:#fffefb; --ink:#1f1e1b; --muted:#77736b; --faint:#b3ada1;
+    --line:#e3dfd6; --line-soft:#efece5;
+    --accent:#2f5d50; --accent-soft:#e3ede8;
+    --warn:#b5481f; --warn-soft:#fbe8df;
+    --amber:#8a5f00; --amber-soft:#faf0d4;
+    --radius:12px; --shadow:0 1px 2px rgba(0,0,0,.04),0 2px 10px rgba(0,0,0,.04);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink);
+    font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+  button{font:inherit;color:inherit;cursor:pointer}
+  input,textarea,select{font:inherit;color:inherit}
+  [contenteditable]{outline:none;border-radius:4px;-webkit-user-modify:read-write-plaintext-only}
+  [contenteditable]:focus{background:#fffbea;box-shadow:0 0 0 2px #efe3b4}
+  .spacer{flex:1}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+  /* Header */
+  header.top{position:sticky;top:0;z-index:20;background:rgba(245,243,238,.93);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .top-row{display:flex;align-items:center;gap:12px;padding:14px 0 10px;flex-wrap:wrap}
+  .title{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:26px;
+    font-weight:600;letter-spacing:-.01em;margin:0;padding:0 4px}
+  .today{color:var(--muted);font-size:14px}
+  .search{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;width:220px;outline:none}
+  .search:focus{border-color:var(--accent)}
+  .iconbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;line-height:1.1}
+  .iconbtn:hover{border-color:#cfc9bd}
+  .tabs{display:flex;gap:4px;padding-bottom:10px;overflow-x:auto}
+  .tab{border:0;background:transparent;padding:7px 14px;border-radius:999px;color:var(--muted);font-weight:550;white-space:nowrap}
+  .tab:hover{color:var(--ink)}
+  .tab .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--line);
+    color:var(--ink);font-size:12px;line-height:18px;text-align:center}
+  .tab.on{background:var(--ink);color:#fff}
+  .tab.on .n{background:rgba(255,255,255,.22);color:#fff}
+  .tab .n.alert{background:var(--warn);color:#fff}
+
+  /* Menu */
+  .menu-wrap{position:relative}
+  .menu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:10px;
+    box-shadow:0 8px 30px rgba(0,0,0,.12);padding:6px;min-width:210px;display:none;z-index:30}
+  .menu.open{display:block}
+  .menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:9px 12px;border-radius:7px}
+  .menu button:hover{background:var(--paper)}
+  .menu hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+  .menu .danger{color:var(--warn)}
+
+  main{padding:20px 0 90px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;align-items:start}
+  .stack{display:flex;flex-direction:column;gap:16px;max-width:820px}
+
+  /* Cards */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .card-h{display:flex;align-items:center;gap:8px;padding:12px 12px 10px 14px;border-bottom:1px solid var(--line)}
+  .card-h .ic{font-size:18px;min-width:24px;text-align:center}
+  .card-h .nm{font-weight:650;font-size:16px;padding:0 3px}
+  .card-h .ct{color:var(--muted);font-size:13px;background:var(--paper);border-radius:999px;padding:0 8px;line-height:20px}
+  .section-h{font-weight:650;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+    padding:12px 14px 8px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
+  .section-h.over{color:var(--warn)}
+  .section-h.today{color:var(--amber)}
+  .empty{padding:14px;color:var(--faint);font-size:14px;font-style:italic}
+  .bigempty{text-align:center;color:var(--muted);padding:60px 20px}
+  .bigempty b{display:block;font-size:18px;color:var(--ink);margin-bottom:6px;font-family:"Iowan Old Style",Georgia,serif}
+
+  /* Items */
+  .item{display:flex;gap:10px;padding:10px 10px 10px 14px;border-bottom:1px solid var(--line-soft);align-items:flex-start;
+    transition:opacity .25s, transform .25s, max-height .3s;}
+  .item.leaving{opacity:0;transform:translateX(16px)}
+  .chk{appearance:none;-webkit-appearance:none;width:22px;height:22px;border:2px solid #b9b3a7;border-radius:6px;margin:1px 0 0;
+    flex:none;cursor:pointer;background:#fff;display:grid;place-content:center;transition:background .15s,border-color .15s}
+  .chk:hover{border-color:var(--accent)}
+  .chk:checked{background:var(--accent);border-color:var(--accent)}
+  .chk:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translate(0,-1px) rotate(45deg)}
+  .body{flex:1;min-width:0}
+  .t{word-break:break-word;padding:0 2px;margin:0 -2px}
+  .item.done .t{text-decoration:line-through;text-decoration-color:var(--faint);color:var(--muted)}
+  .d{color:var(--muted);font-size:13px;word-break:break-word;padding:0 2px;margin:0 -2px}
+  .d:empty:not(:focus){display:none}
+  .d:empty::before{content:attr(data-ph);color:var(--faint)}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+  .meta:empty{display:none}
+  .badge{font-size:12px;padding:1px 8px;border-radius:999px;background:#f0ede6;color:var(--muted);border:0;line-height:18px}
+  button.badge:hover{filter:brightness(.96)}
+  .badge.over{background:var(--warn-soft);color:var(--warn);font-weight:600}
+  .badge.today{background:var(--amber-soft);color:var(--amber);font-weight:600}
+  .badge.soon{background:var(--accent-soft);color:var(--accent)}
+  .lastnote{font-size:13px;color:#5d5a53;margin-top:5px;padding-left:8px;border-left:2px solid var(--line);white-space:pre-wrap;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+  .row-actions{display:flex;gap:2px;flex:none;align-items:center}
+  .ghostbtn{border:0;background:transparent;color:var(--muted);padding:3px 8px;border-radius:7px;font-size:13px;white-space:nowrap}
+  .ghostbtn:hover{background:#f0ede6;color:var(--ink)}
+  .ghostbtn.del:hover{background:var(--warn-soft);color:var(--warn)}
+  .add{display:flex;gap:8px;padding:8px 14px 12px;align-items:center}
+  .add .plus{color:var(--faint);font-size:18px;line-height:1}
+  .add input{flex:1;border:0;border-bottom:1px dashed var(--line);background:transparent;padding:6px 2px;outline:none;min-width:0}
+  .add input:focus{border-bottom-color:var(--accent)}
+  .when{color:var(--faint);font-size:12px;white-space:nowrap;padding-top:2px}
+  .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;max-width:820px}
+  .toolbar .hint{color:var(--muted);font-size:14px}
+
+  /* Buttons / chips */
+  .btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:9px;padding:8px 14px;font-weight:550}
+  .btn:hover{opacity:.9}
+  .btn.light{background:#fff;color:var(--ink);border-color:var(--line)}
+  .btn.ok{background:var(--accent);border-color:var(--accent)}
+  .btn.danger{background:#fff;color:var(--warn);border-color:#ecc9ba}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font-size:13px}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* Drawer & modal */
+  .scrim{position:fixed;inset:0;background:rgba(30,28,24,.28);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+  .scrim.open{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--card);z-index:50;
+    box-shadow:-10px 0 40px rgba(0,0,0,.12);transform:translateX(105%);transition:transform .25s ease;
+    display:flex;flex-direction:column}
+  .drawer.open{transform:none}
+  .dr-h{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .dr-body{flex:1;overflow:auto;padding:16px 18px 24px}
+  .dr-f{display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--paper)}
+  .catsel{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 8px}
+  .dr-title{width:100%;border:0;background:transparent;font-size:21px;font-weight:650;resize:none;outline:none;padding:4px 0;
+    font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;overflow:hidden}
+  .dr-detail{width:100%;border:0;border-bottom:1px dashed var(--line);background:transparent;outline:none;padding:6px 0;color:var(--muted)}
+  .dr-detail:focus{border-bottom-color:var(--accent)}
+  .lbl{font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:22px 0 8px}
+  .fu{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .date-in{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff}
+  .fu-label{font-size:13px;color:var(--muted);margin-top:8px;display:block}
+  .fu-label.over{color:var(--warn);font-weight:600}
+  .fu-label.today{color:var(--amber);font-weight:600}
+  .note-in{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical;outline:none;background:#fff;min-height:84px}
+  .note-in:focus{border-color:var(--accent)}
+  .note-actions{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .note-actions .hint{color:var(--faint);font-size:12px}
+  .notes{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+  .note{border-left:2px solid var(--line);padding:2px 0 2px 12px}
+  .note .nt{white-space:pre-wrap;word-break:break-word;padding:2px 4px;margin:0 -4px}
+  .note .nm{display:flex;align-items:center;gap:6px;color:var(--faint);font-size:12px;margin-top:2px}
+  .note .nm button{border:0;background:transparent;color:var(--faint);font-size:12px;padding:0 4px;border-radius:4px}
+  .note .nm button:hover{color:var(--warn)}
+  .nonotes{color:var(--faint);font-size:14px;font-style:italic}
+
+  .modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-48%);width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px);
+    background:var(--card);border-radius:14px;z-index:50;box-shadow:0 20px 60px rgba(0,0,0,.2);display:none;flex-direction:column;overflow:hidden}
+  .modal.open{display:flex}
+  .modal .dr-body{padding:14px 18px}
+  .mh{font-weight:650;font-size:17px}
+  .catrow{display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line-soft)}
+  .catrow input{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;outline:none;min-width:0}
+  .catrow input:focus{border-color:var(--accent)}
+  .catrow .icon-in{width:52px;text-align:center}
+  .catrow .name-in{flex:1}
+  .catrow .ct{color:var(--muted);font-size:12px;white-space:nowrap;width:56px;text-align:right}
+
+  /* Toast */
+  .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;
+    background:var(--ink);color:#fff;border-radius:999px;padding:9px 10px 9px 18px;display:flex;gap:12px;align-items:center;
+    z-index:60;transition:.25s;pointer-events:none;max-width:calc(100% - 24px)}
+  .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .toast span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .toast button{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:4px 12px;font-weight:600}
+
+  @media (max-width:640px){
+    .wrap{padding:0 12px}
+    .search{width:100%;order:10}
+    .title{font-size:22px}
+    .grid{grid-template-columns:1fr}
+  }
+  @media print{
+    header.top .search,header.top .menu-wrap,.tabs,.add,.row-actions,.toast,.drawer,.scrim,.modal{display:none!important}
+    body,html{background:#fff}
+    header.top{position:static;border:0}
+    .card{box-shadow:none;break-inside:avoid}
+    .grid{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <h1 class="title" id="title" title="Click to rename"></h1>
+      <span class="today" id="today"></span>
+      <div class="spacer"></div>
+      <input class="search" id="search" type="search" placeholder="Search…  ( / )" autocomplete="off">
+      <div class="menu-wrap">
+        <button class="iconbtn" id="menuBtn" aria-label="More options">⋯</button>
+        <div class="menu" id="menu">
+          <button data-act="cats">Edit categories</button>
+          <button data-act="print">Print / save as PDF</button>
+          <hr>
+          <button data-act="export">Export backup (.json)</button>
+          <button data-act="import">Import backup…</button>
+          <hr>
+          <button data-act="reset" class="danger">Erase everything…</button>
+        </div>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab" data-view="active">To work<span class="n" id="n-active">0</span></button>
+      <button class="tab" data-view="followups">Follow-ups<span class="n" id="n-followups">0</span></button>
+      <button class="tab" data-view="completed">Completed<span class="n" id="n-completed">0</span></button>
+    </nav>
+  </div>
+</header>
+
+<main><div class="wrap" id="view"></div></main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Item details"></aside>
+<div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastBtn">Undo</button></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+(() => {
+  'use strict';
+  const KEY = 'ultimate-todo-list:v1';
+  const DEFAULT_CATS = [
+    ['📞', 'Call'], ['💲', 'Quote'], ['✉️', 'Email'],
+    ['💬', 'Text'], ['✍️', 'Accounts to Write'], ['📌', 'Follow-up Notes'],
+  ];
+
+  // ---------- helpers ----------
+  const $ = s => document.querySelector(s);
+  const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-5);
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+  const daysFromToday = s => Math.round((parseYmd(s) - parseYmd(ymd())) / 864e5);
+  const fmtDate = (s, opts = { month: 'short', day: 'numeric' }) => parseYmd(s).toLocaleDateString(undefined, opts);
+  const fmtStamp = t => new Date(t).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const fmtTime = t => new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+
+  const CE = (() => { try { const d = document.createElement('div'); d.contentEditable = 'plaintext-only'; return d.contentEditable === 'plaintext-only' ? 'plaintext-only' : 'true'; } catch { return 'true'; } })();
+
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (k === 'value' || k === 'checked' || k === 'selected') el[k] = v;
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    for (const c of kids.flat()) {
+      if (c == null || c === false) continue;
+      el.append(c.nodeType ? c : document.createTextNode(String(c)));
+    }
+    return el;
+  }
+
+  // Inline-editable text. onSave(value) may return false to reject (reverts).
+  function editable(tag, cls, value, onSave, { ph = '', multiline = false } = {}) {
+    const el = h(tag, { class: cls, contenteditable: CE, spellcheck: 'true', 'data-ph': ph });
+    el.textContent = value || '';
+    let current = value || '';
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && (!multiline || e.metaKey || e.ctrlKey) && !e.shiftKey) { e.preventDefault(); el.blur(); }
+      if (e.key === 'Escape') { el.textContent = current; el.blur(); }
+      e.stopPropagation();
+    });
+    el.addEventListener('blur', () => {
+      const v = (el.innerText || '').replace(/ /g, ' ').replace(multiline ? /^\s+|\s+$/g : /\s+/g, multiline ? '' : ' ').trim();
+      if (v === current) { el.textContent = current; return; }
+      if (onSave(v) === false) el.textContent = current;
+      else { current = v; el.textContent = v; }
+    });
+    return el;
+  }
+
+  // ---------- state ----------
+  let state = load();
+  let drawerId = null;
+
+  function fresh() {
+    return {
+      title: 'Top Priorities',
+      view: 'active',
+      categories: DEFAULT_CATS.map(([icon, name]) => ({ id: uid(), icon, name })),
+      items: [],
+    };
+  }
+  function normalize(s) {
+    const base = fresh();
+    if (!s || !Array.isArray(s.categories) || !Array.isArray(s.items)) return base;
+    const cats = s.categories.filter(c => c && c.id).map(c => ({ id: String(c.id), icon: String(c.icon ?? ''), name: String(c.name ?? 'Untitled') }));
+    const ids = new Set(cats.map(c => c.id));
+    return {
+      title: typeof s.title === 'string' && s.title.trim() ? s.title : base.title,
+      view: ['active', 'followups', 'completed'].includes(s.view) ? s.view : 'active',
+      categories: cats.length ? cats : base.categories,
+      items: s.items.filter(i => i && i.id && ids.has(i.catId)).map(i => ({
+        id: String(i.id), catId: String(i.catId), title: String(i.title ?? ''), detail: String(i.detail ?? ''),
+        followUp: /^\d{4}-\d{2}-\d{2}$/.test(i.followUp || '') ? i.followUp : '',
+        notes: Array.isArray(i.notes) ? i.notes.filter(n => n && n.text).map(n => ({ id: String(n.id || uid()), text: String(n.text), at: Number(n.at) || Date.now() })) : [],
+        done: !!i.done, doneAt: i.done ? (Number(i.doneAt) || Date.now()) : null,
+        createdAt: Number(i.createdAt) || Date.now(),
+      })),
+    };
+  }
+  function load() {
+    try { return normalize(JSON.parse(localStorage.getItem(KEY))); } catch { return fresh(); }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch { toast('Could not save — browser storage is full or blocked'); }
+    updateCounts();
+  }
+
+  const byId = id => state.items.find(i => i.id === id);
+  const catOf = it => state.categories.find(c => c.id === it.catId);
+  const lastNote = it => it.notes[it.notes.length - 1];
+  const query = () => $('#search').value.trim().toLowerCase();
+  function matches(it, q) {
+    if (!q) return true;
+    const c = catOf(it);
+    return [it.title, it.detail, c && c.name, ...it.notes.map(n => n.text)].join(' ').toLowerCase().includes(q);
+  }
+  function dueInfo(d) {
+    if (!d) return null;
+    const n = daysFromToday(d);
+    if (n < 0) return { cls: 'over', label: `Overdue · ${fmtDate(d)}` };
+    if (n === 0) return { cls: 'today', label: 'Follow up today' };
+    if (n === 1) return { cls: 'soon', label: 'Follow up tomorrow' };
+    if (n < 7) return { cls: 'soon', label: `Follow up ${fmtDate(d, { weekday: 'short' })} · ${fmtDate(d)}` };
+    return { cls: '', label: `Follow up ${fmtDate(d)}` };
+  }
+
+  // ---------- actions ----------
+  function addItem(catId, title) {
+    const it = { id: uid(), catId, title, detail: '', followUp: '', notes: [], done: false, doneAt: null, createdAt: Date.now() };
+    state.items.push(it);
+    return it;
+  }
+  function complete(id, row) {
+    const it = byId(id); if (!it) return;
+    it.done = true; it.doneAt = Date.now();
+    save();
+    toast(`Completed “${it.title}”`, () => { it.done = false; it.doneAt = null; save(); render(); });
+    if (row) { row.classList.add('leaving'); setTimeout(render, 260); } else render();
+  }
+  function restore(id) {
+    const it = byId(id); if (!it) return;
+    it.done = false; it.doneAt = null;
+    save();
+    toast(`Moved “${it.title}” back to To work`, () => { it.done = true; it.doneAt = Date.now(); save(); render(); });
+    render();
+  }
+  function removeItem(id) {
+    const idx = state.items.findIndex(i => i.id === id); if (idx < 0) return;
+    const [it] = state.items.splice(idx, 1);
+    save(); render();
+    toast(`Deleted “${it.title}”`, () => { state.items.splice(idx, 0, it); save(); render(); });
+  }
+
+  // ---------- rendering ----------
+  function updateCounts() {
+    const open = state.items.filter(i => !i.done);
+    const fu = open.filter(i => i.followUp);
+    const due = fu.filter(i => daysFromToday(i.followUp) <= 0);
+    $('#n-active').textContent = open.length;
+    $('#n-followups').textContent = due.length || fu.length;
+    $('#n-followups').classList.toggle('alert', due.length > 0);
+    $('#n-followups').title = due.length ? `${due.length} due now` : '';
+    $('#n-completed').textContent = state.items.length - open.length;
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.view === state.view));
+  }
+
+  function render() {
+    const v = $('#view');
+    v.replaceChildren(state.view === 'completed' ? renderCompleted() : state.view === 'followups' ? renderFollowups() : renderActive());
+    updateCounts();
+  }
+
+  function itemRow(it, { showCat = false, showDone = false } = {}) {
+    const row = h('div', { class: 'item' + (it.done ? ' done' : ''), 'data-id': it.id });
+    const chk = h('input', { type: 'checkbox', class: 'chk', 'aria-label': it.done ? 'Mark not complete' : 'Mark complete', checked: it.done });
+    chk.addEventListener('change', () => chk.checked ? complete(it.id, row) : restore(it.id));
+
+    const body = h('div', { class: 'body' });
+    body.append(editable('div', 't', it.title, v => { if (!v) return false; it.title = v; save(); }));
+    body.append(editable('div', 'd', it.detail, v => { it.detail = v; save(); }, { ph: 'Add detail…' }));
+
+    const meta = h('div', { class: 'meta' });
+    const c = catOf(it);
+    if (showCat && c) meta.append(h('span', { class: 'badge' }, `${c.icon} ${c.name}`));
+    const due = !it.done && dueInfo(it.followUp);
+    if (due) meta.append(h('button', { class: 'badge ' + due.cls, onclick: () => openDrawer(it.id) }, '↻ ' + due.label));
+    if (it.notes.length) meta.append(h('button', { class: 'badge', onclick: () => openDrawer(it.id) }, `${it.notes.length} note${it.notes.length > 1 ? 's' : ''}`));
+    if (showDone && it.doneAt) meta.append(h('span', { class: 'badge' }, `Done ${fmtTime(it.doneAt)}`));
+    body.append(meta);
+
+    const ln = lastNote(it);
+    if (ln && !it.done) body.append(h('div', { class: 'lastnote', title: 'Open notes', onclick: () => openDrawer(it.id) }, ln.text));
+
+    const actions = h('div', { class: 'row-actions' },
+      h('button', { class: 'ghostbtn', onclick: () => openDrawer(it.id), title: 'Notes & follow-up' }, it.done ? 'Open' : 'Notes'),
+      it.done ? h('button', { class: 'ghostbtn del', title: 'Delete forever', onclick: () => removeItem(it.id) }, '✕') : null,
+    );
+    row.append(chk, body, actions);
+    return row;
+  }
+
+  function renderActive() {
+    const q = query();
+    const grid = h('div', { class: 'grid' });
+    let shown = 0;
+    for (const c of state.categories) {
+      const items = state.items.filter(i => i.catId === c.id && !i.done && matches(i, q));
+      if (q && !items.length) continue;
+      shown++;
+      const card = h('section', { class: 'card' });
+      card.append(h('div', { class: 'card-h' },
+        editable('span', 'ic', c.icon, v => { c.icon = v; save(); }),
+        editable('span', 'nm', c.name, v => { if (!v) return false; c.name = v; save(); }),
+        h('span', { class: 'ct' }, items.length),
+        h('div', { class: 'spacer' }),
+        h('button', { class: 'ghostbtn', title: 'Edit categories', onclick: openCategories }, '⋯'),
+      ));
+      if (!items.length) card.append(h('div', { class: 'empty' }, 'All clear.'));
+      items.forEach(it => card.append(itemRow(it)));
+
+      const input = h('input', { type: 'text', placeholder: `Add to ${c.name}…`, 'data-add': c.id, 'aria-label': `Add to ${c.name}`, enterkeyhint: 'done' });
+      const commit = lines => {
+        const list = lines.map(s => s.trim()).filter(Boolean);
+        if (!list.length) return;
+        list.forEach(t => addItem(c.id, t));
+        save(); render();
+        const again = document.querySelector(`[data-add="${c.id}"]`); if (again) again.focus();
+        if (list.length > 1) toast(`Added ${list.length} items to ${c.name}`);
+      };
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); commit([input.value]); } });
+      input.addEventListener('paste', e => {
+        const text = (e.clipboardData || window.clipboardData).getData('text');
+        if (text && /\n/.test(text.trim())) { e.preventDefault(); commit(text.split(/\r?\n/).map(s => s.replace(/^\s*([-*•☐□]|\d+[.)]|\[ ?\])\s*/, ''))); }
+      });
+      card.append(h('div', { class: 'add' }, h('span', { class: 'plus' }, '+'), input));
+      grid.append(card);
+    }
+    if (!shown) return h('div', { class: 'bigempty' }, h('b', {}, 'No matches'), `Nothing on your list matches “${q}”.`);
+    return grid;
+  }
+
+  function renderFollowups() {
+    const q = query();
+    const items = state.items.filter(i => !i.done && i.followUp && matches(i, q))
+      .sort((a, b) => a.followUp.localeCompare(b.followUp) || a.createdAt - b.createdAt);
+    if (!items.length) return h('div', { class: 'bigempty' }, h('b', {}, 'No follow-ups scheduled'),
+      'Open any item’s Notes to log what happened and pick a follow-up date.');
+    const groups = [
+      ['over', 'Overdue', i => daysFromToday(i.followUp) < 0],
+      ['today', 'Today', i => daysFromToday(i.followUp) === 0],
+      ['', 'This week', i => { const n = daysFromToday(i.followUp); return n > 0 && n < 7; }],
+      ['', 'Later', i => daysFromToday(i.followUp) >= 7],
+    ];
+    const stack = h('div', { class: 'stack' });
+    for (const [cls, label, test] of groups) {
+      const g = items.filter(test); if (!g.length) continue;
+      const card = h('section', { class: 'card' }, h('div', { class: 'section-h ' + cls }, label, h('span', { class: 'ct badge' }, g.length)));
+      g.forEach(it => card.append(itemRow(it, { showCat: true })));
+      stack.append(card);
+    }
+    return stack;
+  }
+
+  function renderCompleted() {
+    const q = query();
+    const items = state.items.filter(i => i.done && matches(i, q)).sort((a, b) => b.doneAt - a.doneAt);
+    const wrap = h('div', {});
+    if (state.items.some(i => i.done)) {
+      wrap.append(h('div', { class: 'toolbar' },
+        h('span', { class: 'hint' }, 'Uncheck an item to move it back to your list.'),
+        h('div', { class: 'spacer' }),
+        h('button', { class: 'btn danger', onclick: clearCompleted }, 'Clear completed…')));
+    }
+    if (!items.length) {
+      wrap.append(h('div', { class: 'bigempty' }, h('b', {}, q ? 'No matches' : 'Nothing completed yet'),
+        q ? `No completed items match “${q}”.` : 'Check items off on your list and they’ll land here.'));
+      return wrap;
+    }
+    const stack = h('div', { class: 'stack' });
+    const dayLabel = t => {
+      const n = daysFromToday(ymd(new Date(t)));
+      return n === 0 ? 'Today' : n === -1 ? 'Yesterday' : new Date(t).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+    };
+    let cur = null, card = null;
+    for (const it of items) {
+      const lbl = dayLabel(it.doneAt);
+      if (lbl !== cur) {
+        cur = lbl;
+        card = h('section', { class: 'card' }, h('div', { class: 'section-h' }, lbl));
+        stack.append(card);
+      }
+      card.append(itemRow(it, { showCat: true, showDone: true }));
+    }
+    wrap.append(stack);
+    return wrap;
+  }
+
+  function clearCompleted() {
+    const n = state.items.filter(i => i.done).length;
+    if (!n || !confirm(`Permanently delete ${n} completed item${n > 1 ? 's' : ''}? This can’t be undone (export a backup first if you want a record).`)) return;
+    state.items = state.items.filter(i => !i.done);
+    save(); render();
+  }
+
+  // ---------- drawer ----------
+  function autosize(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+
+  function openDrawer(id) {
+    const it = byId(id); if (!it) return;
+    drawerId = id;
+    const d = $('#drawer');
+    d.replaceChildren();
+
+    const sel = h('select', { class: 'catsel', 'aria-label': 'Category', onchange: e => { it.catId = e.target.value; save(); } },
+      state.categories.map(c => h('option', { value: c.id, selected: c.id === it.catId }, `${c.icon} ${c.name}`)));
+    d.append(h('div', { class: 'dr-h' }, sel, h('div', { class: 'spacer' }),
+      h('button', { class: 'iconbtn', 'aria-label': 'Close', onclick: closeDrawer }, '✕')));
+
+    const body = h('div', { class: 'dr-body' });
+    const title = h('textarea', { class: 'dr-title', rows: 1, placeholder: 'Who / what', 'aria-label': 'Title' });
+    title.value = it.title;
+    title.addEventListener('input', () => { autosize(title); const v = title.value.replace(/\s+/g, ' ').trim(); if (v) { it.title = v; save(); } });
+    title.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); detail.focus(); } });
+    const detail = h('input', { class: 'dr-detail', placeholder: 'Phone, email, company, amount…', 'aria-label': 'Detail', value: it.detail });
+    detail.addEventListener('input', () => { it.detail = detail.value; save(); });
+    body.append(title, detail);
+
+    // follow-up
+    const date = h('input', { type: 'date', class: 'date-in', 'aria-label': 'Follow-up date', value: it.followUp });
+    const fuLabel = h('span', { class: 'fu-label' });
+    const setFu = v => { it.followUp = v; date.value = v; save(); refreshFu(); };
+    const refreshFu = () => { const i = dueInfo(it.followUp); fuLabel.textContent = i ? i.label : 'No follow-up date set'; fuLabel.className = 'fu-label ' + (i ? i.cls : ''); };
+    date.addEventListener('change', () => setFu(date.value));
+    refreshFu();
+    body.append(h('div', { class: 'lbl' }, 'Follow up'),
+      h('div', { class: 'fu' },
+        date,
+        ...[['Today', 0], ['Tomorrow', 1], ['+3 days', 3], ['Next week', 7]].map(([l, n]) => h('button', { class: 'chip', onclick: () => setFu(addDays(n)) }, l)),
+        h('button', { class: 'chip', onclick: () => setFu('') }, 'Clear')),
+      fuLabel);
+
+    // notes
+    const ta = h('textarea', { class: 'note-in', placeholder: 'Worked it but not done? What happened, what’s next…', 'aria-label': 'New note' });
+    const notes = h('div', { class: 'notes' });
+    const addNote = () => {
+      const v = ta.value.trim(); if (!v) { ta.focus(); return; }
+      it.notes.push({ id: uid(), text: v, at: Date.now() });
+      ta.value = ''; save(); drawNotes();
+    };
+    ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); addNote(); } });
+    function drawNotes() {
+      notes.replaceChildren();
+      if (!it.notes.length) { notes.append(h('div', { class: 'nonotes' }, 'No notes yet.')); return; }
+      [...it.notes].reverse().forEach(n => notes.append(h('div', { class: 'note' },
+        editable('div', 'nt', n.text, v => { if (!v) return false; n.text = v; save(); }, { multiline: true }),
+        h('div', { class: 'nm' }, fmtStamp(n.at),
+          h('button', { title: 'Delete note', onclick: () => { it.notes = it.notes.filter(x => x !== n); save(); drawNotes(); } }, 'delete')))));
+    }
+    drawNotes();
+    body.append(h('div', { class: 'lbl' }, 'Notes'), ta,
+      h('div', { class: 'note-actions' },
+        h('button', { class: 'btn', onclick: addNote }, 'Add note'),
+        h('span', { class: 'hint' }, '⌘/Ctrl + Enter')),
+      notes);
+    d.append(body);
+
+    d.append(h('div', { class: 'dr-f' },
+      it.done
+        ? h('button', { class: 'btn ok', onclick: () => { flushNote(); closeDrawer(false); restore(it.id); } }, '↺ Move back to list')
+        : h('button', { class: 'btn ok', onclick: () => { flushNote(); closeDrawer(false); complete(it.id); } }, '✓ Mark complete'),
+      h('div', { class: 'spacer' }),
+      h('button', { class: 'btn danger', onclick: () => { closeDrawer(false); removeItem(it.id); } }, 'Delete')));
+
+    // keep a typed-but-unsaved note when the drawer closes
+    function flushNote() { if (ta.value.trim()) addNote(); }
+    d._flush = flushNote;
+
+    $('#scrim').classList.add('open');
+    d.classList.add('open');
+    requestAnimationFrame(() => autosize(title));
+  }
+
+  function closeDrawer(rerender = true) {
+    const d = $('#drawer');
+    if (!d.classList.contains('open')) return;
+    if (d._flush) d._flush();
+    d.classList.remove('open');
+    $('#scrim').classList.remove('open');
+    drawerId = null; d._flush = null;
+    if (rerender) render();
+  }
+
+  // ---------- categories modal ----------
+  function openCategories() {
+    const m = $('#modal');
+    const list = h('div', {});
+    const draw = () => {
+      list.replaceChildren();
+      state.categories.forEach((c, i) => {
+        const count = state.items.filter(x => x.catId === c.id && !x.done).length;
+        const icon = h('input', { class: 'icon-in', value: c.icon, maxlength: 4, 'aria-label': 'Icon' });
+        icon.addEventListener('input', () => { c.icon = icon.value; save(); });
+        const name = h('input', { class: 'name-in', value: c.name, 'aria-label': 'Category name' });
+        name.addEventListener('input', () => { if (name.value.trim()) { c.name = name.value.trim(); save(); } });
+        const move = dir => { const j = i + dir; if (j < 0 || j >= state.categories.length) return;
+          [state.categories[i], state.categories[j]] = [state.categories[j], state.categories[i]]; save(); draw(); };
+        list.append(h('div', { class: 'catrow' }, icon, name,
+          h('span', { class: 'ct' }, `${count} open`),
+          h('button', { class: 'ghostbtn', title: 'Move up', disabled: i === 0, onclick: () => move(-1) }, '↑'),
+          h('button', { class: 'ghostbtn', title: 'Move down', disabled: i === state.categories.length - 1, onclick: () => move(1) }, '↓'),
+          h('button', { class: 'ghostbtn del', title: 'Delete category', onclick: () => {
+            if (state.categories.length === 1) { alert('You need at least one category.'); return; }
+            const all = state.items.filter(x => x.catId === c.id).length;
+            if (all && !confirm(`Delete “${c.name}” and its ${all} item${all > 1 ? 's' : ''} (including completed)?`)) return;
+            state.categories = state.categories.filter(x => x !== c);
+            state.items = state.items.filter(x => x.catId !== c.id);
+            save(); draw();
+          } }, '✕')));
+      });
+    };
+    draw();
+    m.replaceChildren(
+      h('div', { class: 'dr-h' }, h('span', { class: 'mh' }, 'Categories'), h('div', { class: 'spacer' }),
+        h('button', { class: 'iconbtn', 'aria-label': 'Close', onclick: closeModal }, '✕')),
+      h('div', { class: 'dr-body' }, list),
+      h('div', { class: 'dr-f' },
+        h('button', { class: 'btn light', onclick: () => {
+          state.categories.push({ id: uid(), icon: '•', name: 'New category' }); save(); draw();
+          const ins = list.querySelectorAll('.name-in'); const last = ins[ins.length - 1]; last.focus(); last.select();
+        } }, '+ Add category'),
+        h('div', { class: 'spacer' }),
+        h('button', { class: 'btn', onclick: closeModal }, 'Done')));
+    $('#scrim').classList.add('open');
+    m.classList.add('open');
+  }
+  function closeModal() {
+    $('#modal').classList.remove('open');
+    $('#scrim').classList.remove('open');
+    render();
+  }
+
+  // ---------- toast ----------
+  let toastTimer;
+  function toast(msg, undo) {
+    const t = $('#toast');
+    $('#toastMsg').textContent = msg;
+    const b = $('#toastBtn');
+    b.style.display = undo ? '' : 'none';
+    b.onclick = () => { clearTimeout(toastTimer); t.classList.remove('show'); undo && undo(); };
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), undo ? 6000 : 3000);
+  }
+
+  // ---------- backup ----------
+  function exportJson() {
+    const blob = new Blob([JSON.stringify({ app: 'ultimate-todo-list', exportedAt: new Date().toISOString(), ...state }, null, 2)], { type: 'application/json' });
+    const a = h('a', { href: URL.createObjectURL(blob), download: `todo-backup-${ymd()}.json` });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  function importJson(file) {
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const data = JSON.parse(r.result);
+        if (!Array.isArray(data.categories) || !Array.isArray(data.items)) throw new Error('bad');
+        if (!confirm(`Replace your current list with this backup (${data.items.length} items)?`)) return;
+        state = normalize(data); save(); render(); toast('Backup imported');
+      } catch { alert('That file isn’t a valid backup from this app.'); }
+    };
+    r.readAsText(file);
+  }
+
+  // ---------- wiring ----------
+  const titleEl = $('#title');
+  titleEl.replaceWith(Object.assign(editable('h1', 'title', state.title, v => { if (!v) return false; state.title = v; document.title = v; save(); }), { id: 'title', title: 'Click to rename' }));
+  document.title = state.title;
+  $('#today').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+
+  $('#tabs').addEventListener('click', e => {
+    const b = e.target.closest('.tab'); if (!b) return;
+    state.view = b.dataset.view; save(); render(); window.scrollTo({ top: 0 });
+  });
+  $('#search').addEventListener('input', render);
+  $('#menuBtn').addEventListener('click', e => { e.stopPropagation(); $('#menu').classList.toggle('open'); });
+  document.addEventListener('click', e => { if (!e.target.closest('.menu-wrap')) $('#menu').classList.remove('open'); });
+  $('#menu').addEventListener('click', e => {
+    const act = e.target.dataset.act; if (!act) return;
+    $('#menu').classList.remove('open');
+    if (act === 'cats') openCategories();
+    if (act === 'print') { if (state.view !== 'active') { state.view = 'active'; render(); } setTimeout(() => window.print(), 50); }
+    if (act === 'export') exportJson();
+    if (act === 'import') $('#importFile').click();
+    if (act === 'reset' && confirm('Erase every category, item and note on this device? This can’t be undone.')) { state = fresh(); save(); render(); }
+  });
+  $('#importFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) importJson(f); e.target.value = ''; });
+  $('#scrim').addEventListener('click', () => { closeDrawer(); if ($('#modal').classList.contains('open')) closeModal(); });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { if ($('#modal').classList.contains('open')) closeModal(); else closeDrawer(); }
+    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
+    if (e.key === '/' && !typing) { e.preventDefault(); $('#search').focus(); }
+  });
+
+  // keep multiple tabs in sync
+  window.addEventListener('storage', e => { if (e.key === KEY && !drawerId && !$('#modal').classList.contains('open')) { state = load(); render(); } });
+  // roll follow-up labels over at midnight / when coming back to the tab
+  let lastDay = ymd();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ymd() !== lastDay) { lastDay = ymd(); render(); } });
+
+  render();
+})();
+</script>
+</body>
+</html>
