@@ -485,6 +485,8 @@
   const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
   const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
   const daysFromToday = s => Math.round((parseYmd(s) - parseYmd(ymd())) / 864e5);
+  // To work = open items with no follow-up date, or one that is today or already past. Later dates wait in Follow-ups.
+  const scheduledLater = i => !!i.followUp && daysFromToday(i.followUp) > 0;
   const fmtDate = (s, opts = { month: 'short', day: 'numeric' }) => parseYmd(s).toLocaleDateString(undefined, opts);
   const fmtStamp = t => new Date(t).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const fmtDay = t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
@@ -866,7 +868,7 @@
       tab('followups', 'Follow-ups', R.due || R.fu, R.due > 0, state.recruitView),
       tab('books', 'Brought on', R.closed, false, state.recruitView));
     else tabs = h('div', { class: 'tabs' },
-      tab('active', 'To work', openItems.length, false, state.view),
+      tab('active', 'To work', openItems.filter(i => !scheduledLater(i)).length, false, state.view),
       tab('followups', 'Follow-ups', itemDue || itemFu.length, itemDue > 0, state.view),
       tab('completed', 'Completed', state.items.length - openItems.length, false, state.view));
     nav.replaceChildren(seg, h('span', { class: 'navsep' }), tabs);
@@ -934,11 +936,14 @@
     const grid = h('div', { class: 'grid' });
     let shown = 0;
     for (const c of state.categories) {
-      const items = state.items.filter(i => i.catId === c.id && !i.done && matches(i, q));
+      const open = state.items.filter(i => i.catId === c.id && !i.done && matches(i, q));
+      // while searching, show scheduled items too so nothing seems to vanish
+      const items = q ? open : open.filter(i => !scheduledLater(i));
+      const later = open.length - items.length;
       if (q && !items.length) continue;
       shown++;
       const card = h('section', { class: 'card' }, cardHeader(c, items.length, 'cats'));
-      if (!items.length) card.append(h('div', { class: 'empty' }, 'All clear.'));
+      if (!items.length) card.append(h('div', { class: 'empty' }, later ? `All clear for today · ${later} in Follow-ups` : 'All clear.'));
       items.forEach(it => card.append(itemRow(it)));
 
       const input = h('input', { type: 'text', placeholder: `Add to ${c.name}…`, 'data-add': c.id, 'aria-label': `Add to ${c.name}`, enterkeyhint: 'done' });
@@ -1389,7 +1394,7 @@
   function followUpSection(obj) {
     const date = h('input', { type: 'date', class: 'date-in', 'aria-label': 'Follow-up date', value: obj.followUp });
     const fuLabel = h('span', { class: 'fu-label' });
-    const refresh = () => { const i = dueInfo(obj.followUp); fuLabel.textContent = i ? i.label : 'No follow-up date set'; fuLabel.className = 'fu-label ' + (i ? i.cls : ''); };
+    const refresh = () => { const i = dueInfo(obj.followUp); fuLabel.textContent = i ? i.label + ('catId' in obj && !obj.done && scheduledLater(obj) ? ' · moves off To work until then' : '') : 'No follow-up date set'; fuLabel.className = 'fu-label ' + (i ? i.cls : ''); };
     const setFu = v => { obj.followUp = v; date.value = v; save(); refresh(); };
     date.addEventListener('change', () => setFu(date.value));
     refresh();
@@ -2003,12 +2008,16 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { hiddenAt = Date.now(); if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; syncNow(); } return; }
     if (!isLocked() && hiddenAt && Date.now() - hiddenAt > AUTO_LOCK_MS) { lock(); return; }
-    if (!isLocked() && ymd() !== lastDay) { lastDay = ymd(); render(); }
+    if (!isLocked() && ymd() !== lastDay) { lastDay = ymd(); $('#today').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }); render(); }
     syncNow();
   });
   window.addEventListener('online', () => syncNow());
   window.addEventListener('offline', () => { if (syncOn()) setSyncStatus('offline'); });
-  setInterval(() => { if (!document.hidden) syncNow(); }, 45000);
+  setInterval(() => {
+    if (document.hidden) return;
+    if (!isLocked() && ymd() !== lastDay) { lastDay = ymd(); $('#today').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }); if (!drawerCtx) render(); }
+    syncNow();
+  }, 45000);
   setInterval(drawSyncPill, 30000);
   $('#syncPill').addEventListener('click', openSync);
   drawSyncPill();
