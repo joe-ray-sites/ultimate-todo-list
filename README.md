@@ -29,8 +29,18 @@ Color key (from the turquoise palette):
 | Turquoise `#0BE8DE` | Closed — on the books |
 
 - Quick-add in any type card (name + "Referred by"), or **+ New lead** for the full form.
-- Tap a lead's color dot to change its stage. Closed leads move to **On the books**, grouped by month with premium totals.
+- Tap a lead's color dot to change its stage. Closing a lead opens it so you can enter the **policy number, date written, premium and product**. One lead can carry several policies.
+- **On the books** groups every policy by the month it was written, with a total for each month. Closed leads still missing a policy number show up under **Needs policy info**.
+- **Premium** is the one-page view: pick a year to see YTD premium (vs. the same point last year), policy count, monthly average, a 12-month chart, and a table of all 12 months by lead type. Tap a month to open it in On the books.
 - **Where leads come from** (on the On the books tab) shows leads, open, closed and close rate per referral source. Filter the pipeline by source or stage (tap a color in the key).
+
+## Recruits
+Independent agencies you've brought on or are bringing on. They use the same color key: **New**, **In process**, **Go to close**, and **Brought on — signed** (turquoise).
+- Each recruit has an agency name, principal/contact, phone/email, location, the lines they write, and a referral source.
+- Bringing an agency on asks for the **date signed** and **agency code**. **Brought on** lists them by month, along with a **Where recruits come from** table.
+
+## App icon
+The mountain logo lives in `icons/`. `logo.svg` is the master. There's a favicon (`favicon.ico`, `icons/favicon.svg`, `icons/favicon-*.png`), an iPhone home-screen icon (`icons/apple-touch-icon.png`, 180px), web-app icons (192/512 plus a maskable one), a 1024px square icon, and a 1200×630 link-preview image. On iPhone, open the site in Safari, then Share → **Add to Home Screen**.
 
 ## Sync across devices
 Data syncs through a **private** GitHub repo (`joe-ray-sites/ultimate-todo-data`, file `data.json`).

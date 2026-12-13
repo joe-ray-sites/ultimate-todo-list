@@ -7,8 +7,17 @@
 <meta name="apple-mobile-web-app-title" content="Priorities">
 <meta name="theme-color" content="#f5f3ee">
 <title>Ultimate To-Do List</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect x='2' y='2' width='176' height='176' rx='40' fill='%23f5f3ee' stroke='%23d9d4c9' stroke-width='4'/%3E%3Cg fill='none' stroke='%231f1e1b' stroke-width='16' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M76 52H50a6 6 0 0 0-6 6v26a6 6 0 0 0 6 6h26a6 6 0 0 0 6-6V72'/%3E%3Cpath d='M52 68l12 12 28-32'/%3E%3Cpath d='M104 71h34'/%3E%3Crect x='44' y='104' width='38' height='38' rx='6'/%3E%3Cpath d='M104 123h26'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="description" content="To-dos, leads and recruits in one place.">
+<meta property="og:title" content="Ultimate To-Do List">
+<meta property="og:description" content="To-dos, leads and recruits in one place.">
+<meta property="og:image" content="https://joe-ray-sites.github.io/ultimate-todo-list/icons/og-image.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root{
     --paper:#f5f3ee; --card:#fffefb; --ink:#1f1e1b; --muted:#77736b; --faint:#b3ada1;
@@ -314,7 +323,7 @@
   .lock{position:fixed;inset:0;z-index:100;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:20px}
   .lock[hidden]{display:none}
   .lock-box{text-align:center;width:100%;max-width:300px}
-  .lock-ic{font-size:30px;margin-bottom:6px}
+  .lock-ic{display:block;width:76px;height:76px;margin:0 auto 14px;filter:drop-shadow(0 6px 14px rgba(13,25,48,.22))}
   .lock-t{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-size:22px;font-weight:600}
   .lock-sub{color:var(--muted);font-size:14px;min-height:20px;margin-top:4px}
   .lock-sub.err{color:var(--warn)}
@@ -356,7 +365,7 @@
 <body class="locked">
 <div class="lock" id="lock" hidden>
   <div class="lock-box">
-    <div class="lock-ic">🔒</div>
+    <img class="lock-ic" src="icons/logo.svg" alt="" width="76" height="76">
     <div class="lock-t">Enter passcode</div>
     <div class="lock-sub" id="lockSub"></div>
     <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>

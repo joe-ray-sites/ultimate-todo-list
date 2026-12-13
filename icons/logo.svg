@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="75 65 1120 1120" width="1024" height="1024">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#1d2e4c"/><stop offset="1" stop-color="#0d1930"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#b9843f"/><stop offset=".45" stop-color="#e9c47f"/><stop offset="1" stop-color="#c9954e"/>
+  </linearGradient>
+  <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f6f1e8"/><stop offset="1" stop-color="#e6ddcf"/>
+  </linearGradient>
+  <linearGradient id="facet" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#a3a9b7"/><stop offset="1" stop-color="#2a3853"/>
+  </linearGradient>
+  <clipPath id="shieldLeft"><rect x="0" y="0" width="620" height="2000"/></clipPath>
+</defs>
+<rect x="75" y="65" width="1120" height="1120" rx="250" fill="url(#bg)"/>
+<g>
+  <path fill="url(#gold)" d="M283.5 615 A340.4 340.4 0 1 1 955 615 A337.0 337.0 0 1 0 283.5 615 Z"/>
+  <path fill="url(#snow)" d="M172 748 L455 482 L526 556 L496 604 L445 563 Z"/>
+  <path fill="url(#snow)" d="M415 716 L710 343 L1062 748 L755 563 L705 462 L478 716 Z"/>
+  <path fill="url(#facet)" d="M705 462 L755 563 L600 697 Z"/>
+  <g fill="none" stroke="#ebe3d5" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-width="13" d="M352 820 H239 Q215 820 215 844 V961 Q215 985 239 985 H359 Q383 985 383 961 V902"/>
+    <path stroke-width="15" d="M262 893 L298 932 L405 826"/>
+    <path stroke-width="13" d="M620 785 C585 805 555 812 525 812 L525 880 C525 945 570 985 620 1010 C670 985 715 945 715 880 L715 812 C685 812 655 805 620 785 Z"/>
+    <path stroke-width="9" d="M620 822 C595 836 575 842 556 842 L556 885 C556 930 586 960 620 977 C654 960 684 930 684 885 L684 842 C665 842 645 836 620 822 Z"/>
+  </g>
+  <path clip-path="url(#shieldLeft)" fill="#ebe3d5" d="M620 822 C595 836 575 842 556 842 L556 885 C556 930 586 960 620 977 Z"/>
+  <g stroke="#6f7890" stroke-width="3"><line x1="470" y1="790" x2="470" y2="1012"/><line x1="775" y1="790" x2="775" y2="1012"/></g>
+  <g fill="#ebe3d5">
+    <circle cx="868" cy="852" r="24"/><circle cx="1003" cy="852" r="24"/>
+    <path d="M818 948 V926 Q818 887 858 887 Q884 887 896 900 V948 Z"/>
+    <path d="M1060 948 V926 Q1060 887 1020 887 Q994 887 982 900 V948 Z"/>
+    <path d="M880 948 V916 Q880 866 935 866 Q990 866 990 916 V948 Z" stroke="#13223d" stroke-width="10" paint-order="stroke"/>
+    <circle cx="935" cy="820" r="31" stroke="#13223d" stroke-width="8" paint-order="stroke"/>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="75 65 1120 1120" width="1024" height="1024">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#1d2e4c"/><stop offset="1" stop-color="#0d1930"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#b9843f"/><stop offset=".45" stop-color="#e9c47f"/><stop offset="1" stop-color="#c9954e"/>
+  </linearGradient>
+  <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f6f1e8"/><stop offset="1" stop-color="#e6ddcf"/>
+  </linearGradient>
+  <linearGradient id="facet" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#a3a9b7"/><stop offset="1" stop-color="#2a3853"/>
+  </linearGradient>
+  <clipPath id="shieldLeft"><rect x="0" y="0" width="620" height="2000"/></clipPath>
+</defs>
+<rect x="75" y="65" width="1120" height="1120" fill="url(#bg)"/>
+<g>
+  <g transform="translate(635 645) scale(1.04) translate(-617 -484)"><path fill="url(#gold)" d="M283.5 615 A340.4 340.4 0 1 1 955 615 A337.0 337.0 0 1 0 283.5 615 Z"/><path fill="url(#snow)" d="M172 748 L455 482 L526 556 L496 604 L445 563 Z"/>
+  <path fill="url(#snow)" d="M415 716 L710 343 L1062 748 L755 563 L705 462 L478 716 Z"/>
+  <path fill="url(#facet)" d="M705 462 L755 563 L600 697 Z"/></g>
+</g>
+</svg>
