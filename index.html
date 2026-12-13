@@ -14,6 +14,8 @@
     --accent:#2f5d50; --accent-soft:#e3ede8;
     --warn:#b5481f; --warn-soft:#fbe8df;
     --amber:#8a5f00; --amber-soft:#faf0d4;
+    /* Lead palette (from the DopelyColors turquoise combo) */
+    --p-turq:#0BE8DE; --p-aqua:#00FFEF; --p-cream:#FAFFE3; --p-yellow:#FFDF00; --p-orange:#FEB404; --p-green:#7EC974;
     --radius:12px; --shadow:0 1px 2px rgba(0,0,0,.04),0 2px 10px rgba(0,0,0,.04);
   }
   *{box-sizing:border-box}
@@ -37,19 +39,26 @@
   .search:focus{border-color:var(--accent)}
   .iconbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;line-height:1.1}
   .iconbtn:hover{border-color:#cfc9bd}
-  .tabs{display:flex;gap:4px;padding-bottom:10px;overflow-x:auto}
+  .nav{display:flex;gap:10px;padding-bottom:10px;align-items:center;overflow-x:auto;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .seg{display:inline-flex;background:#e8e4db;border-radius:999px;padding:3px;gap:2px;flex:none}
+  .seg button{border:0;background:transparent;padding:6px 16px;border-radius:999px;font-weight:650;color:var(--muted);white-space:nowrap}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .seg button[data-section=leads].on{box-shadow:inset 0 -3px 0 var(--p-turq),0 1px 3px rgba(0,0,0,.12)}
+  .navsep{width:1px;height:22px;background:var(--line);flex:none}
+  .tabs{display:flex;gap:4px}
   .tab{border:0;background:transparent;padding:7px 14px;border-radius:999px;color:var(--muted);font-weight:550;white-space:nowrap}
   .tab:hover{color:var(--ink)}
-  .tab .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--line);
-    color:var(--ink);font-size:12px;line-height:18px;text-align:center}
+  .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--line);
+    color:var(--ink);font-size:12px;line-height:18px;text-align:center;font-weight:600}
   .tab.on{background:var(--ink);color:#fff}
   .tab.on .n{background:rgba(255,255,255,.22);color:#fff}
-  .tab .n.alert{background:var(--warn);color:#fff}
+  .n.alert,.tab.on .n.alert{background:var(--warn);color:#fff}
 
   /* Menu */
   .menu-wrap{position:relative}
   .menu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:10px;
-    box-shadow:0 8px 30px rgba(0,0,0,.12);padding:6px;min-width:210px;display:none;z-index:30}
+    box-shadow:0 8px 30px rgba(0,0,0,.12);padding:6px;min-width:220px;display:none;z-index:30}
   .menu.open{display:block}
   .menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:9px 12px;border-radius:7px}
   .menu button:hover{background:var(--paper)}
@@ -58,7 +67,7 @@
 
   main{padding:20px 0 90px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;align-items:start}
-  .stack{display:flex;flex-direction:column;gap:16px;max-width:820px}
+  .stack{display:flex;flex-direction:column;gap:16px;max-width:860px}
 
   /* Cards */
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
@@ -70,13 +79,14 @@
     padding:12px 14px 8px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
   .section-h.over{color:var(--warn)}
   .section-h.today{color:var(--amber)}
+  .section-h .tot{margin-left:auto;text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink)}
   .empty{padding:14px;color:var(--faint);font-size:14px;font-style:italic}
   .bigempty{text-align:center;color:var(--muted);padding:60px 20px}
   .bigempty b{display:block;font-size:18px;color:var(--ink);margin-bottom:6px;font-family:"Iowan Old Style",Georgia,serif}
 
-  /* Items */
-  .item{display:flex;gap:10px;padding:10px 10px 10px 14px;border-bottom:1px solid var(--line-soft);align-items:flex-start;
-    transition:opacity .25s, transform .25s, max-height .3s;}
+  /* To-do items */
+  .item,.lead{display:flex;gap:10px;padding:10px 10px 10px 14px;border-bottom:1px solid var(--line-soft);align-items:flex-start;
+    transition:opacity .25s, transform .25s}
   .item.leaving{opacity:0;transform:translateX(16px)}
   .chk{appearance:none;-webkit-appearance:none;width:22px;height:22px;border:2px solid #b9b3a7;border-radius:6px;margin:1px 0 0;
     flex:none;cursor:pointer;background:#fff;display:grid;place-content:center;transition:background .15s,border-color .15s}
@@ -85,6 +95,7 @@
   .chk:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translate(0,-1px) rotate(45deg)}
   .body{flex:1;min-width:0}
   .t{word-break:break-word;padding:0 2px;margin:0 -2px}
+  .lead .t{font-weight:600}
   .item.done .t{text-decoration:line-through;text-decoration-color:var(--faint);color:var(--muted)}
   .d{color:var(--muted);font-size:13px;word-break:break-word;padding:0 2px;margin:0 -2px}
   .d:empty:not(:focus){display:none}
@@ -92,23 +103,56 @@
   .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
   .meta:empty{display:none}
   .badge{font-size:12px;padding:1px 8px;border-radius:999px;background:#f0ede6;color:var(--muted);border:0;line-height:18px}
+  .lead .badge{background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
   button.badge:hover{filter:brightness(.96)}
-  .badge.over{background:var(--warn-soft);color:var(--warn);font-weight:600}
-  .badge.today{background:var(--amber-soft);color:var(--amber);font-weight:600}
-  .badge.soon{background:var(--accent-soft);color:var(--accent)}
+  .badge.over{background:var(--warn-soft)!important;color:var(--warn);font-weight:600}
+  .badge.today{background:var(--amber-soft)!important;color:var(--amber);font-weight:600}
+  .badge.soon{background:var(--accent-soft)!important;color:var(--accent)}
+  .badge.src{color:var(--ink)}
   .lastnote{font-size:13px;color:#5d5a53;margin-top:5px;padding-left:8px;border-left:2px solid var(--line);white-space:pre-wrap;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+  .lead .lastnote{border-left-color:rgba(0,0,0,.12)}
   .row-actions{display:flex;gap:2px;flex:none;align-items:center}
   .ghostbtn{border:0;background:transparent;color:var(--muted);padding:3px 8px;border-radius:7px;font-size:13px;white-space:nowrap}
-  .ghostbtn:hover{background:#f0ede6;color:var(--ink)}
+  .ghostbtn:hover{background:rgba(0,0,0,.05);color:var(--ink)}
   .ghostbtn.del:hover{background:var(--warn-soft);color:var(--warn)}
-  .add{display:flex;gap:8px;padding:8px 14px 12px;align-items:center}
+  .ghostbtn:disabled{opacity:.3;cursor:default}
+  .add{display:flex;gap:8px;padding:8px 14px 12px;align-items:center;flex-wrap:wrap}
   .add .plus{color:var(--faint);font-size:18px;line-height:1}
-  .add input{flex:1;border:0;border-bottom:1px dashed var(--line);background:transparent;padding:6px 2px;outline:none;min-width:0}
+  .add input{flex:1;border:0;border-bottom:1px dashed var(--line);background:transparent;padding:6px 2px;outline:none;min-width:120px}
   .add input:focus{border-bottom-color:var(--accent)}
-  .when{color:var(--faint);font-size:12px;white-space:nowrap;padding-top:2px}
-  .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;max-width:820px}
+  .add input.src-in{flex:.8}
+  .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;max-width:860px;flex-wrap:wrap}
+  .toolbar.wide{max-width:none}
   .toolbar .hint{color:var(--muted);font-size:14px}
+  .sel{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;max-width:220px}
+
+  /* Lead status colors */
+  .lead{border-left:6px solid var(--sb);background:var(--st)}
+  .sdot{width:22px;height:22px;border-radius:50%;background:var(--sc);border:1.5px solid rgba(0,0,0,.2);flex:none;margin-top:1px;padding:0}
+  .sdot:hover{transform:scale(1.1)}
+  .schip{font-size:12px;border-radius:999px;padding:1px 9px;background:var(--sc);color:#1f1e1b;font-weight:650;
+    border:1px solid rgba(0,0,0,.12);line-height:17px}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+  .legend-t{font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+  .key{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px 5px 6px;font-size:13px}
+  .key i{width:20px;height:20px;border-radius:50%;background:var(--sc);border:1px solid rgba(0,0,0,.15);flex:none}
+  .key b{font-weight:650}
+  .key .kc{color:var(--muted)}
+  .key.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+  .key.dim{opacity:.5}
+  .pop{position:absolute;z-index:45;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.14);padding:6px;min-width:220px}
+  .pop[hidden]{display:none}
+  .pop button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:transparent;padding:8px 10px;border-radius:7px;text-align:left}
+  .pop button:hover{background:var(--paper)}
+  .pop button.on{font-weight:650;background:var(--paper)}
+  .pop i{width:18px;height:18px;border-radius:50%;background:var(--sc);border:1px solid rgba(0,0,0,.15);flex:none}
+  .tbl{width:100%;border-collapse:collapse;font-size:14px}
+  .tbl th,.tbl td{padding:8px 14px;text-align:left;border-bottom:1px solid var(--line-soft)}
+  .tbl th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:650}
+  .tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+  .tbl tr:last-child td{border-bottom:0}
+  .tbl a{color:inherit}
 
   /* Buttons / chips */
   .btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:9px;padding:8px 14px;font-weight:550}
@@ -122,7 +166,7 @@
   /* Drawer & modal */
   .scrim{position:fixed;inset:0;background:rgba(30,28,24,.28);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
   .scrim.open{opacity:1;pointer-events:auto}
-  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--card);z-index:50;
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--card);z-index:50;
     box-shadow:-10px 0 40px rgba(0,0,0,.12);transform:translateX(105%);transition:transform .25s ease;
     display:flex;flex-direction:column}
   .drawer.open{transform:none}
@@ -135,6 +179,19 @@
   .dr-detail{width:100%;border:0;border-bottom:1px dashed var(--line);background:transparent;outline:none;padding:6px 0;color:var(--muted)}
   .dr-detail:focus{border-bottom-color:var(--accent)}
   .lbl{font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:22px 0 8px}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  .field{display:block;min-width:0}
+  .field span{display:block;font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 5px}
+  .field input{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;outline:none}
+  .field input:focus{border-color:var(--accent)}
+  .sseg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .sseg button{border:1px solid var(--line);background:var(--st);border-radius:10px;padding:9px 4px;font-size:12px;font-weight:600;
+    display:flex;flex-direction:column;align-items:center;gap:5px;line-height:1.2}
+  .sseg button i{width:18px;height:18px;border-radius:50%;background:var(--sc);border:1px solid rgba(0,0,0,.15)}
+  .sseg button.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+  .hist{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+  .hist div{display:flex;gap:8px;align-items:center}
+  .hist i{width:12px;height:12px;border-radius:50%;background:var(--sc);border:1px solid rgba(0,0,0,.15);flex:none}
   .fu{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   .date-in{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff}
   .fu-label{font-size:13px;color:var(--muted);margin-top:8px;display:block}
@@ -198,13 +255,21 @@
     .search{width:100%;order:10}
     .title{font-size:22px}
     .grid{grid-template-columns:1fr}
+    .fgrid{grid-template-columns:1fr}
+    .sseg{grid-template-columns:1fr 1fr}
+    .nav{flex-wrap:wrap;overflow:visible}
+    .navsep{display:none}
+    .tab{padding:6px 8px}
+    .tabs{gap:0}
+    .tab .n{margin-left:4px}
   }
   @media print{
-    header.top .search,header.top .menu-wrap,.tabs,.add,.row-actions,.toast,.drawer,.scrim,.modal{display:none!important}
+    header.top .search,header.top .menu-wrap,.nav,.add,.row-actions,.toast,.drawer,.scrim,.modal,.pop,.toolbar{display:none!important}
     body,html{background:#fff}
     header.top{position:static;border:0}
     .card{box-shadow:none;break-inside:avoid}
     .grid{grid-template-columns:1fr 1fr}
+    .lead,.key i,.sdot,.schip{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
 </style>
 </head>
@@ -235,7 +300,8 @@
         <div class="menu" id="menu">
           <button data-act="lock">🔒 Lock now</button>
           <hr>
-          <button data-act="cats">Edit categories</button>
+          <button data-act="cats">Edit to-do categories</button>
+          <button data-act="lines">Edit lead types</button>
           <button data-act="print">Print / save as PDF</button>
           <hr>
           <button data-act="export">Export backup (.json)</button>
@@ -245,19 +311,17 @@
         </div>
       </div>
     </div>
-    <nav class="tabs" id="tabs">
-      <button class="tab" data-view="active">To work<span class="n" id="n-active">0</span></button>
-      <button class="tab" data-view="followups">Follow-ups<span class="n" id="n-followups">0</span></button>
-      <button class="tab" data-view="completed">Completed<span class="n" id="n-completed">0</span></button>
-    </nav>
+    <nav class="nav" id="nav"></nav>
   </div>
 </header>
 
 <main><div class="wrap" id="view"></div></main>
 
 <div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" aria-label="Item details"></aside>
+<aside class="drawer" id="drawer" aria-label="Details"></aside>
 <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+<div class="pop" id="pop" hidden></div>
+<datalist id="sourcesList"></datalist>
 <div class="toast" id="toast"><span id="toastMsg"></span><button id="toastBtn">Undo</button></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
@@ -269,6 +333,16 @@
     ['📞', 'Call'], ['💲', 'Quote'], ['✉️', 'Email'],
     ['💬', 'Text'], ['✍️', 'Accounts to Write'], ['📌', 'Follow-up Notes'],
   ];
+  const DEFAULT_LINES = [['🛡️', 'Life & Annuity'], ['🏠', 'Personal Lines'], ['🏢', 'Commercial']];
+  // Lead stages, colored from the palette: FAFFE3 cream-white · FFDF00 yellow · green from the gradient · 0BE8DE turquoise
+  const STATUSES = [
+    { key: 'new',    short: 'New',          label: 'New — not worked yet',     color: '#FAFFE3', bar: '#DCE2B6', tint: '#FFFFFF' },
+    { key: 'quoted', short: 'Quoted',       label: 'Quoted — in process',      color: '#FFDF00', bar: '#FFDF00', tint: '#FFF9D2' },
+    { key: 'close',  short: 'Go to close',  label: 'Go to close',              color: '#7EC974', bar: '#7EC974', tint: '#E9F6E6' },
+    { key: 'closed', short: 'On the books', label: 'Closed — on the books',    color: '#0BE8DE', bar: '#0BE8DE', tint: '#DDFBF9' },
+  ];
+  const ST = Object.fromEntries(STATUSES.map(s => [s.key, s]));
+  const sv = k => `--sc:${ST[k].color};--sb:${ST[k].bar};--st:${ST[k].tint}`;
 
   // ---------- helpers ----------
   const $ = s => document.querySelector(s);
@@ -280,7 +354,11 @@
   const daysFromToday = s => Math.round((parseYmd(s) - parseYmd(ymd())) / 864e5);
   const fmtDate = (s, opts = { month: 'short', day: 'numeric' }) => parseYmd(s).toLocaleDateString(undefined, opts);
   const fmtStamp = t => new Date(t).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const fmtDay = t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   const fmtTime = t => new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  const num = s => { const n = parseFloat(String(s || '').replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : 0; };
+  const money = n => n.toLocaleString(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+  const validDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '';
 
   const CE = (() => { try { const d = document.createElement('div'); d.contentEditable = 'plaintext-only'; return d.contentEditable === 'plaintext-only' ? 'plaintext-only' : 'true'; } catch { return 'true'; } })();
 
@@ -322,33 +400,53 @@
 
   // ---------- state ----------
   let state = load();
-  let drawerId = null;
+  let drawerCtx = null;
+  const leadFilter = { status: '', source: '' };
+  let leadSort = 'status';
 
   function fresh() {
     return {
       title: 'Top Priorities',
-      view: 'active',
+      section: 'todo', view: 'active', leadView: 'pipeline',
       categories: DEFAULT_CATS.map(([icon, name]) => ({ id: uid(), icon, name })),
       items: [],
+      leadLines: DEFAULT_LINES.map(([icon, name]) => ({ id: uid(), icon, name })),
+      leads: [],
     };
   }
+  const cleanList = arr => arr.filter(c => c && c.id).map(c => ({ id: String(c.id), icon: String(c.icon ?? ''), name: String(c.name ?? 'Untitled') }));
+  const cleanNotes = arr => Array.isArray(arr) ? arr.filter(n => n && n.text).map(n => ({ id: String(n.id || uid()), text: String(n.text), at: Number(n.at) || Date.now() })) : [];
   function normalize(s) {
-    const base = fresh();
-    if (!s || !Array.isArray(s.categories) || !Array.isArray(s.items)) return base;
-    const cats = s.categories.filter(c => c && c.id).map(c => ({ id: String(c.id), icon: String(c.icon ?? ''), name: String(c.name ?? 'Untitled') }));
-    const ids = new Set(cats.map(c => c.id));
-    return {
-      title: typeof s.title === 'string' && s.title.trim() ? s.title : base.title,
-      view: ['active', 'followups', 'completed'].includes(s.view) ? s.view : 'active',
-      categories: cats.length ? cats : base.categories,
-      items: s.items.filter(i => i && i.id && ids.has(i.catId)).map(i => ({
-        id: String(i.id), catId: String(i.catId), title: String(i.title ?? ''), detail: String(i.detail ?? ''),
-        followUp: /^\d{4}-\d{2}-\d{2}$/.test(i.followUp || '') ? i.followUp : '',
-        notes: Array.isArray(i.notes) ? i.notes.filter(n => n && n.text).map(n => ({ id: String(n.id || uid()), text: String(n.text), at: Number(n.at) || Date.now() })) : [],
-        done: !!i.done, doneAt: i.done ? (Number(i.doneAt) || Date.now()) : null,
-        createdAt: Number(i.createdAt) || Date.now(),
-      })),
-    };
+    const out = fresh();
+    if (!s || typeof s !== 'object') return out;
+    if (typeof s.title === 'string' && s.title.trim()) out.title = s.title;
+    if (['todo', 'leads'].includes(s.section)) out.section = s.section;
+    if (['active', 'followups', 'completed'].includes(s.view)) out.view = s.view;
+    if (['pipeline', 'followups', 'books'].includes(s.leadView)) out.leadView = s.leadView;
+
+    if (Array.isArray(s.categories) && s.categories.length) out.categories = cleanList(s.categories);
+    const catIds = new Set(out.categories.map(c => c.id));
+    if (Array.isArray(s.items)) out.items = s.items.filter(i => i && i.id && catIds.has(String(i.catId))).map(i => ({
+      id: String(i.id), catId: String(i.catId), title: String(i.title ?? ''), detail: String(i.detail ?? ''),
+      followUp: validDate(i.followUp), notes: cleanNotes(i.notes),
+      done: !!i.done, doneAt: i.done ? (Number(i.doneAt) || Date.now()) : null,
+      createdAt: Number(i.createdAt) || Date.now(),
+    }));
+
+    if (Array.isArray(s.leadLines) && s.leadLines.length) out.leadLines = cleanList(s.leadLines);
+    const lineIds = new Set(out.leadLines.map(c => c.id));
+    if (Array.isArray(s.leads)) out.leads = s.leads.filter(l => l && l.id && lineIds.has(String(l.lineId))).map(l => {
+      const status = ST[l.status] ? l.status : 'new';
+      const createdAt = Number(l.createdAt) || Date.now();
+      return {
+        id: String(l.id), lineId: String(l.lineId), name: String(l.name ?? ''), source: String(l.source ?? ''),
+        detail: String(l.detail ?? ''), product: String(l.product ?? ''), premium: String(l.premium ?? ''),
+        status, statusAt: Number(l.statusAt) || createdAt, followUp: validDate(l.followUp), notes: cleanNotes(l.notes),
+        history: Array.isArray(l.history) ? l.history.filter(x => x && ST[x.status]).map(x => ({ status: x.status, at: Number(x.at) || createdAt })) : [{ status, at: createdAt }],
+        createdAt,
+      };
+    });
+    return out;
   }
   function load() {
     try { return normalize(JSON.parse(localStorage.getItem(KEY))); } catch { return fresh(); }
@@ -356,17 +454,25 @@
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
     catch { toast('Could not save — browser storage is full or blocked'); }
-    updateCounts();
+    renderNav();
   }
 
   const byId = id => state.items.find(i => i.id === id);
+  const leadById = id => state.leads.find(l => l.id === id);
   const catOf = it => state.categories.find(c => c.id === it.catId);
+  const lineOf = l => state.leadLines.find(c => c.id === l.lineId);
   const lastNote = it => it.notes[it.notes.length - 1];
   const query = () => $('#search').value.trim().toLowerCase();
+  const allSources = () => [...new Set(state.leads.map(l => l.source.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   function matches(it, q) {
     if (!q) return true;
     const c = catOf(it);
     return [it.title, it.detail, c && c.name, ...it.notes.map(n => n.text)].join(' ').toLowerCase().includes(q);
+  }
+  function leadMatches(l, q) {
+    if (!q) return true;
+    const c = lineOf(l);
+    return [l.name, l.source, l.detail, l.product, l.premium, c && c.name, ST[l.status].short, ...l.notes.map(n => n.text)].join(' ').toLowerCase().includes(q);
   }
   function dueInfo(d) {
     if (!d) return null;
@@ -378,7 +484,7 @@
     return { cls: '', label: `Follow up ${fmtDate(d)}` };
   }
 
-  // ---------- actions ----------
+  // ---------- to-do actions ----------
   function addItem(catId, title) {
     const it = { id: uid(), catId, title, detail: '', followUp: '', notes: [], done: false, doneAt: null, createdAt: Date.now() };
     state.items.push(it);
@@ -405,25 +511,70 @@
     toast(`Deleted “${it.title}”`, () => { state.items.splice(idx, 0, it); save(); render(); });
   }
 
-  // ---------- rendering ----------
-  function updateCounts() {
-    const open = state.items.filter(i => !i.done);
-    const fu = open.filter(i => i.followUp);
-    const due = fu.filter(i => daysFromToday(i.followUp) <= 0);
-    $('#n-active').textContent = open.length;
-    $('#n-followups').textContent = due.length || fu.length;
-    $('#n-followups').classList.toggle('alert', due.length > 0);
-    $('#n-followups').title = due.length ? `${due.length} due now` : '';
-    $('#n-completed').textContent = state.items.length - open.length;
-    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.view === state.view));
+  // ---------- lead actions ----------
+  function addLead(lineId, name = '', source = '') {
+    const now = Date.now();
+    const l = { id: uid(), lineId, name, source, detail: '', product: '', premium: '', status: 'new', statusAt: now,
+      followUp: '', notes: [], history: [{ status: 'new', at: now }], createdAt: now };
+    state.leads.push(l);
+    return l;
+  }
+  function setLeadStatus(l, s, { quiet = false } = {}) {
+    if (l.status === s) return;
+    const prev = { status: l.status, statusAt: l.statusAt, hlen: l.history.length };
+    l.status = s; l.statusAt = Date.now(); l.history.push({ status: s, at: l.statusAt });
+    save();
+    if (!drawerCtx) render();
+    if (!quiet) toast(`${l.name || 'Lead'} → ${ST[s].short}`, () => {
+      l.status = prev.status; l.statusAt = prev.statusAt; l.history.length = prev.hlen; save(); render();
+    });
+  }
+  function removeLead(id) {
+    const idx = state.leads.findIndex(l => l.id === id); if (idx < 0) return;
+    const [l] = state.leads.splice(idx, 1);
+    save(); render();
+    if (l.name) toast(`Deleted lead “${l.name}”`, () => { state.leads.splice(idx, 0, l); save(); render(); });
+  }
+
+  // ---------- nav ----------
+  function renderNav() {
+    const nav = $('#nav');
+    const openItems = state.items.filter(i => !i.done);
+    const itemFu = openItems.filter(i => i.followUp);
+    const itemDue = itemFu.filter(i => daysFromToday(i.followUp) <= 0).length;
+    const openLeads = state.leads.filter(l => l.status !== 'closed');
+    const leadFu = openLeads.filter(l => l.followUp);
+    const leadDue = leadFu.filter(l => daysFromToday(l.followUp) <= 0).length;
+    const n = (v, alert) => h('span', { class: 'n' + (alert ? ' alert' : '') }, v);
+    const tab = (key, label, count, alert, cur) => h('button', { class: 'tab' + (cur === key ? ' on' : ''), 'data-view': key }, label, n(count, alert));
+
+    const seg = h('div', { class: 'seg', role: 'tablist' },
+      h('button', { class: state.section === 'todo' ? 'on' : '', 'data-section': 'todo' }, 'To-Do', n(openItems.length, itemDue > 0)),
+      h('button', { class: state.section === 'leads' ? 'on' : '', 'data-section': 'leads' }, 'Leads', n(openLeads.length, leadDue > 0)));
+    const tabs = state.section === 'leads'
+      ? h('div', { class: 'tabs' },
+          tab('pipeline', 'Pipeline', openLeads.length, false, state.leadView),
+          tab('followups', 'Follow-ups', leadDue || leadFu.length, leadDue > 0, state.leadView),
+          tab('books', 'On the books', state.leads.length - openLeads.length, false, state.leadView))
+      : h('div', { class: 'tabs' },
+          tab('active', 'To work', openItems.length, false, state.view),
+          tab('followups', 'Follow-ups', itemDue || itemFu.length, itemDue > 0, state.view),
+          tab('completed', 'Completed', state.items.length - openItems.length, false, state.view));
+    nav.replaceChildren(seg, h('span', { class: 'navsep' }), tabs);
+    $('#search').placeholder = state.section === 'leads' ? 'Search leads…  ( / )' : 'Search to-dos…  ( / )';
   }
 
   function render() {
-    const v = $('#view');
-    v.replaceChildren(state.view === 'completed' ? renderCompleted() : state.view === 'followups' ? renderFollowups() : renderActive());
-    updateCounts();
+    hidePop();
+    let node;
+    if (state.section === 'leads') node = state.leadView === 'books' ? renderBooks() : state.leadView === 'followups' ? renderLeadFollowups() : renderPipeline();
+    else node = state.view === 'completed' ? renderCompleted() : state.view === 'followups' ? renderFollowups() : renderActive();
+    $('#view').replaceChildren(node);
+    $('#sourcesList').replaceChildren(...allSources().map(s => h('option', { value: s })));
+    renderNav();
   }
 
+  // ---------- to-do views ----------
   function itemRow(it, { showCat = false, showDone = false } = {}) {
     const row = h('div', { class: 'item' + (it.done ? ' done' : ''), 'data-id': it.id });
     const chk = h('input', { type: 'checkbox', class: 'chk', 'aria-label': it.done ? 'Mark not complete' : 'Mark complete', checked: it.done });
@@ -437,20 +588,29 @@
     const c = catOf(it);
     if (showCat && c) meta.append(h('span', { class: 'badge' }, `${c.icon} ${c.name}`));
     const due = !it.done && dueInfo(it.followUp);
-    if (due) meta.append(h('button', { class: 'badge ' + due.cls, onclick: () => openDrawer(it.id) }, '↻ ' + due.label));
-    if (it.notes.length) meta.append(h('button', { class: 'badge', onclick: () => openDrawer(it.id) }, `${it.notes.length} note${it.notes.length > 1 ? 's' : ''}`));
+    if (due) meta.append(h('button', { class: 'badge ' + due.cls, onclick: () => openItemDrawer(it.id) }, '↻ ' + due.label));
+    if (it.notes.length) meta.append(h('button', { class: 'badge', onclick: () => openItemDrawer(it.id) }, `${it.notes.length} note${it.notes.length > 1 ? 's' : ''}`));
     if (showDone && it.doneAt) meta.append(h('span', { class: 'badge' }, `Done ${fmtTime(it.doneAt)}`));
     body.append(meta);
 
     const ln = lastNote(it);
-    if (ln && !it.done) body.append(h('div', { class: 'lastnote', title: 'Open notes', onclick: () => openDrawer(it.id) }, ln.text));
+    if (ln && !it.done) body.append(h('div', { class: 'lastnote', title: 'Open notes', onclick: () => openItemDrawer(it.id) }, ln.text));
 
     const actions = h('div', { class: 'row-actions' },
-      h('button', { class: 'ghostbtn', onclick: () => openDrawer(it.id), title: 'Notes & follow-up' }, it.done ? 'Open' : 'Notes'),
+      h('button', { class: 'ghostbtn', onclick: () => openItemDrawer(it.id), title: 'Notes & follow-up' }, it.done ? 'Open' : 'Notes'),
       it.done ? h('button', { class: 'ghostbtn del', title: 'Delete forever', onclick: () => removeItem(it.id) }, '✕') : null,
     );
     row.append(chk, body, actions);
     return row;
+  }
+
+  function cardHeader(c, count, editorKind) {
+    return h('div', { class: 'card-h' },
+      editable('span', 'ic', c.icon, v => { c.icon = v; save(); }),
+      editable('span', 'nm', c.name, v => { if (!v) return false; c.name = v; save(); }),
+      h('span', { class: 'ct' }, count),
+      h('div', { class: 'spacer' }),
+      h('button', { class: 'ghostbtn', title: editorKind === 'lines' ? 'Edit lead types' : 'Edit categories', onclick: () => openListEditor(editorKind) }, '⋯'));
   }
 
   function renderActive() {
@@ -461,14 +621,7 @@
       const items = state.items.filter(i => i.catId === c.id && !i.done && matches(i, q));
       if (q && !items.length) continue;
       shown++;
-      const card = h('section', { class: 'card' });
-      card.append(h('div', { class: 'card-h' },
-        editable('span', 'ic', c.icon, v => { c.icon = v; save(); }),
-        editable('span', 'nm', c.name, v => { if (!v) return false; c.name = v; save(); }),
-        h('span', { class: 'ct' }, items.length),
-        h('div', { class: 'spacer' }),
-        h('button', { class: 'ghostbtn', title: 'Edit categories', onclick: openCategories }, '⋯'),
-      ));
+      const card = h('section', { class: 'card' }, cardHeader(c, items.length, 'cats'));
       if (!items.length) card.append(h('div', { class: 'empty' }, 'All clear.'));
       items.forEach(it => card.append(itemRow(it)));
 
@@ -493,26 +646,30 @@
     return grid;
   }
 
+  function followupGroups(list, rowFn) {
+    const groups = [
+      ['over', 'Overdue', x => daysFromToday(x.followUp) < 0],
+      ['today', 'Today', x => daysFromToday(x.followUp) === 0],
+      ['', 'This week', x => { const n = daysFromToday(x.followUp); return n > 0 && n < 7; }],
+      ['', 'Later', x => daysFromToday(x.followUp) >= 7],
+    ];
+    const stack = h('div', { class: 'stack' });
+    for (const [cls, label, test] of groups) {
+      const g = list.filter(test); if (!g.length) continue;
+      const card = h('section', { class: 'card' }, h('div', { class: 'section-h ' + cls }, label, h('span', { class: 'ct badge' }, g.length)));
+      g.forEach(x => card.append(rowFn(x)));
+      stack.append(card);
+    }
+    return stack;
+  }
+
   function renderFollowups() {
     const q = query();
     const items = state.items.filter(i => !i.done && i.followUp && matches(i, q))
       .sort((a, b) => a.followUp.localeCompare(b.followUp) || a.createdAt - b.createdAt);
     if (!items.length) return h('div', { class: 'bigempty' }, h('b', {}, 'No follow-ups scheduled'),
       'Open any item’s Notes to log what happened and pick a follow-up date.');
-    const groups = [
-      ['over', 'Overdue', i => daysFromToday(i.followUp) < 0],
-      ['today', 'Today', i => daysFromToday(i.followUp) === 0],
-      ['', 'This week', i => { const n = daysFromToday(i.followUp); return n > 0 && n < 7; }],
-      ['', 'Later', i => daysFromToday(i.followUp) >= 7],
-    ];
-    const stack = h('div', { class: 'stack' });
-    for (const [cls, label, test] of groups) {
-      const g = items.filter(test); if (!g.length) continue;
-      const card = h('section', { class: 'card' }, h('div', { class: 'section-h ' + cls }, label, h('span', { class: 'ct badge' }, g.length)));
-      g.forEach(it => card.append(itemRow(it, { showCat: true })));
-      stack.append(card);
-    }
-    return stack;
+    return followupGroups(items, it => itemRow(it, { showCat: true }));
   }
 
   function renderCompleted() {
@@ -538,11 +695,7 @@
     let cur = null, card = null;
     for (const it of items) {
       const lbl = dayLabel(it.doneAt);
-      if (lbl !== cur) {
-        cur = lbl;
-        card = h('section', { class: 'card' }, h('div', { class: 'section-h' }, lbl));
-        stack.append(card);
-      }
+      if (lbl !== cur) { cur = lbl; card = h('section', { class: 'card' }, h('div', { class: 'section-h' }, lbl)); stack.append(card); }
       card.append(itemRow(it, { showCat: true, showDone: true }));
     }
     wrap.append(stack);
@@ -556,134 +709,387 @@
     save(); render();
   }
 
+  // ---------- lead views ----------
+  function leadRow(l, { showLine = false } = {}) {
+    const s = ST[l.status];
+    const row = h('div', { class: 'lead', 'data-id': l.id, style: sv(l.status) });
+    const dot = h('button', { class: 'sdot', title: `${s.label} — tap to change`, 'aria-label': `Status: ${s.label}. Change status` });
+    dot.addEventListener('click', e => { e.stopPropagation(); statusPop(dot, l); });
+
+    const body = h('div', { class: 'body' });
+    body.append(editable('div', 't', l.name || '(no name)', v => { if (!v) return false; l.name = v; save(); }));
+    body.append(editable('div', 'd', l.detail, v => { l.detail = v; save(); }, { ph: 'Phone / email…' }));
+
+    const meta = h('div', { class: 'meta' });
+    const chip = h('button', { class: 'schip', title: 'Change status' }, s.short);
+    chip.addEventListener('click', e => { e.stopPropagation(); statusPop(chip, l); });
+    meta.append(chip);
+    const line = lineOf(l);
+    if (showLine && line) meta.append(h('span', { class: 'badge' }, `${line.icon} ${line.name}`));
+    if (l.source) meta.append(h('span', { class: 'badge src', title: 'Referral source' }, `via ${l.source}`));
+    if (l.product) meta.append(h('span', { class: 'badge' }, l.product));
+    if (num(l.premium)) meta.append(h('span', { class: 'badge' }, money(num(l.premium))));
+    if (l.status === 'closed') meta.append(h('span', { class: 'badge' }, `Closed ${fmtDay(l.statusAt)}`));
+    else {
+      const due = dueInfo(l.followUp);
+      if (due) meta.append(h('button', { class: 'badge ' + due.cls, onclick: () => openLeadDrawer(l.id) }, '↻ ' + due.label));
+      const days = Math.floor((Date.now() - l.statusAt) / 864e5);
+      if (days >= 1) meta.append(h('span', { class: 'badge', title: `In “${s.short}” since ${fmtDay(l.statusAt)}` }, `${days}d in stage`));
+    }
+    if (l.notes.length) meta.append(h('button', { class: 'badge', onclick: () => openLeadDrawer(l.id) }, `${l.notes.length} note${l.notes.length > 1 ? 's' : ''}`));
+    body.append(meta);
+
+    const ln = lastNote(l);
+    if (ln && l.status !== 'closed') body.append(h('div', { class: 'lastnote', title: 'Open notes', onclick: () => openLeadDrawer(l.id) }, ln.text));
+
+    row.append(dot, body, h('div', { class: 'row-actions' },
+      h('button', { class: 'ghostbtn', onclick: () => openLeadDrawer(l.id), title: 'Lead details, notes & follow-up' }, 'Open')));
+    return row;
+  }
+
+  const ORDER = Object.fromEntries(STATUSES.map((s, i) => [s.key, i]));
+  const sorters = {
+    status: (a, b) => ORDER[a.status] - ORDER[b.status] || a.createdAt - b.createdAt,
+    name: (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
+    newest: (a, b) => b.createdAt - a.createdAt,
+  };
+
+  function sourceSelect() {
+    const sources = allSources();
+    if (leadFilter.source && !sources.includes(leadFilter.source)) leadFilter.source = '';
+    return h('select', { class: 'sel', 'aria-label': 'Filter by referral source', onchange: e => { leadFilter.source = e.target.value; render(); } },
+      h('option', { value: '' }, 'All referral sources'),
+      sources.map(s => h('option', { value: s, selected: s === leadFilter.source }, s)));
+  }
+
+  function renderPipeline() {
+    const q = query();
+    const open = state.leads.filter(l => l.status !== 'closed');
+    const wrap = h('div', {});
+
+    const legend = h('div', { class: 'legend' }, h('span', { class: 'legend-t' }, 'Color key'));
+    for (const s of STATUSES) {
+      const count = state.leads.filter(l => l.status === s.key).length;
+      const cls = 'key' + (leadFilter.status === s.key ? ' on' : '') + (leadFilter.status && leadFilter.status !== s.key ? ' dim' : '');
+      legend.append(h('button', {
+        class: cls, style: sv(s.key), title: s.key === 'closed' ? 'Show leads on the books' : `Show only “${s.short}”`,
+        onclick: () => {
+          if (s.key === 'closed') { state.leadView = 'books'; save(); render(); window.scrollTo({ top: 0 }); return; }
+          leadFilter.status = leadFilter.status === s.key ? '' : s.key; render();
+        },
+      }, h('i'), h('b', {}, s.label), h('span', { class: 'kc' }, count)));
+    }
+    wrap.append(legend);
+
+    wrap.append(h('div', { class: 'toolbar wide' },
+      sourceSelect(),
+      h('select', { class: 'sel', 'aria-label': 'Sort leads', onchange: e => { leadSort = e.target.value; render(); } },
+        [['status', 'Sort by status'], ['name', 'Sort by name (A–Z)'], ['newest', 'Newest first']].map(([v, t]) => h('option', { value: v, selected: v === leadSort }, t))),
+      (leadFilter.status || leadFilter.source) ? h('button', { class: 'chip', onclick: () => { leadFilter.status = ''; leadFilter.source = ''; render(); } }, 'Clear filters') : null,
+      h('div', { class: 'spacer' }),
+      h('button', { class: 'btn', onclick: () => newLead() }, '+ New lead')));
+
+    const filtering = q || leadFilter.status || leadFilter.source;
+    const grid = h('div', { class: 'grid' });
+    let shown = 0;
+    for (const line of state.leadLines) {
+      const leads = open.filter(l => l.lineId === line.id && (!leadFilter.status || l.status === leadFilter.status)
+        && (!leadFilter.source || l.source === leadFilter.source) && leadMatches(l, q)).sort(sorters[leadSort]);
+      if (filtering && !leads.length) continue;
+      shown++;
+      const card = h('section', { class: 'card' }, cardHeader(line, leads.length, 'lines'));
+      if (!leads.length) card.append(h('div', { class: 'empty' }, 'No open leads.'));
+      leads.forEach(l => card.append(leadRow(l)));
+
+      const nameIn = h('input', { type: 'text', placeholder: 'Lead name', 'data-addlead': line.id, 'aria-label': `New ${line.name} lead name`, enterkeyhint: 'next' });
+      const srcIn = h('input', { type: 'text', class: 'src-in', placeholder: 'Referred by…', list: 'sourcesList', 'aria-label': 'Referral source', enterkeyhint: 'done' });
+      const commit = () => {
+        const name = nameIn.value.trim();
+        if (!name) { nameIn.focus(); return; }
+        addLead(line.id, name, srcIn.value.trim());
+        save(); render();
+        const again = document.querySelector(`[data-addlead="${line.id}"]`); if (again) again.focus();
+      };
+      nameIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (srcIn.value.trim()) commit(); else srcIn.focus(); } });
+      srcIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); commit(); } });
+      card.append(h('div', { class: 'add' }, h('span', { class: 'plus' }, '+'), nameIn, srcIn, h('button', { class: 'chip', onclick: commit }, 'Add')));
+      grid.append(card);
+    }
+    if (!shown) wrap.append(h('div', { class: 'bigempty' }, h('b', {}, 'No matching leads'), 'Try clearing the search or filters.'));
+    else wrap.append(grid);
+    return wrap;
+  }
+
+  function renderLeadFollowups() {
+    const q = query();
+    const leads = state.leads.filter(l => l.status !== 'closed' && l.followUp && leadMatches(l, q))
+      .sort((a, b) => a.followUp.localeCompare(b.followUp) || a.createdAt - b.createdAt);
+    if (!leads.length) return h('div', { class: 'bigempty' }, h('b', {}, 'No lead follow-ups scheduled'),
+      'Open any lead to log notes and set a follow-up date.');
+    return followupGroups(leads, l => leadRow(l, { showLine: true }));
+  }
+
+  function renderBooks() {
+    const q = query();
+    const wrap = h('div', {});
+    if (!state.leads.length) return h('div', { class: 'bigempty' }, h('b', {}, 'No leads yet'), 'Add leads on the Pipeline tab.');
+
+    // Referral source summary
+    const rows = new Map();
+    for (const l of state.leads) {
+      const k = l.source.trim() || '—';
+      const r = rows.get(k) || { src: k, total: 0, open: 0, closed: 0, prem: 0 };
+      r.total++;
+      if (l.status === 'closed') { r.closed++; r.prem += num(l.premium); } else r.open++;
+      rows.set(k, r);
+    }
+    const sorted = [...rows.values()].sort((a, b) => b.closed - a.closed || b.total - a.total || a.src.localeCompare(b.src));
+    const hasPrem = sorted.some(r => r.prem);
+    wrap.append(h('section', { class: 'card', style: 'margin-bottom:16px;max-width:860px' },
+      h('div', { class: 'section-h' }, 'Where leads come from'),
+      h('table', { class: 'tbl' },
+        h('thead', {}, h('tr', {}, h('th', {}, 'Referral source'), h('th', { class: 'num' }, 'Leads'), h('th', { class: 'num' }, 'Open'),
+          h('th', { class: 'num' }, 'On the books'), h('th', { class: 'num' }, 'Close rate'), hasPrem ? h('th', { class: 'num' }, 'Premium') : null)),
+        h('tbody', {}, sorted.map(r => h('tr', {},
+          h('td', {}, r.src === '—' ? h('span', { style: 'color:var(--faint)' }, 'No source entered') : r.src),
+          h('td', { class: 'num' }, r.total), h('td', { class: 'num' }, r.open), h('td', { class: 'num' }, r.closed),
+          h('td', { class: 'num' }, Math.round(r.closed / r.total * 100) + '%'),
+          hasPrem ? h('td', { class: 'num' }, r.prem ? money(r.prem) : '–') : null))))));
+
+    wrap.append(h('div', { class: 'toolbar' }, sourceSelect(), h('div', { class: 'spacer' }),
+      h('span', { class: 'hint' }, 'Change a lead’s color to move it back to the pipeline.')));
+
+    const closed = state.leads.filter(l => l.status === 'closed' && (!leadFilter.source || l.source === leadFilter.source) && leadMatches(l, q))
+      .sort((a, b) => b.statusAt - a.statusAt);
+    if (!closed.length) {
+      wrap.append(h('div', { class: 'bigempty' }, h('b', {}, q || leadFilter.source ? 'No matches' : 'Nothing on the books yet'),
+        q || leadFilter.source ? 'No closed leads match.' : 'Set a lead to turquoise (Closed — on the books) and it lands here.'));
+      return wrap;
+    }
+    const stack = h('div', { class: 'stack' });
+    const monthKey = t => new Date(t).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    const byMonth = new Map();
+    closed.forEach(l => { const k = monthKey(l.statusAt); if (!byMonth.has(k)) byMonth.set(k, []); byMonth.get(k).push(l); });
+    for (const [m, list] of byMonth) {
+      const prem = list.reduce((s, l) => s + num(l.premium), 0);
+      const card = h('section', { class: 'card' }, h('div', { class: 'section-h' }, m, h('span', { class: 'ct badge' }, list.length),
+        prem ? h('span', { class: 'tot' }, money(prem)) : null));
+      list.forEach(l => card.append(leadRow(l, { showLine: true })));
+      stack.append(card);
+    }
+    wrap.append(stack);
+    return wrap;
+  }
+
+  // ---------- status popover ----------
+  function statusPop(anchor, l) {
+    const p = $('#pop');
+    if (!p.hidden && p._for === l.id) { hidePop(); return; }
+    p.replaceChildren(...STATUSES.map(s => h('button', {
+      class: s.key === l.status ? 'on' : '', style: sv(s.key),
+      onclick: e => { e.stopPropagation(); hidePop(); setLeadStatus(l, s.key); },
+    }, h('i'), s.label)));
+    p.hidden = false; p._for = l.id;
+    const r = anchor.getBoundingClientRect();
+    const maxLeft = window.scrollX + document.documentElement.clientWidth - p.offsetWidth - 8;
+    p.style.left = Math.max(8, Math.min(r.left + window.scrollX, maxLeft)) + 'px';
+    p.style.top = (r.bottom + window.scrollY + 6) + 'px';
+  }
+  function hidePop() { const p = $('#pop'); p.hidden = true; p._for = null; }
+
   // ---------- drawer ----------
   function autosize(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
 
-  function openDrawer(id) {
-    const it = byId(id); if (!it) return;
-    drawerId = id;
+  function showDrawer(nodes, ctx) {
     const d = $('#drawer');
-    d.replaceChildren();
-
-    const sel = h('select', { class: 'catsel', 'aria-label': 'Category', onchange: e => { it.catId = e.target.value; save(); } },
-      state.categories.map(c => h('option', { value: c.id, selected: c.id === it.catId }, `${c.icon} ${c.name}`)));
-    d.append(h('div', { class: 'dr-h' }, sel, h('div', { class: 'spacer' }),
-      h('button', { class: 'iconbtn', 'aria-label': 'Close', onclick: closeDrawer }, '✕')));
-
-    const body = h('div', { class: 'dr-body' });
-    const title = h('textarea', { class: 'dr-title', rows: 1, placeholder: 'Who / what', 'aria-label': 'Title' });
-    title.value = it.title;
-    title.addEventListener('input', () => { autosize(title); const v = title.value.replace(/\s+/g, ' ').trim(); if (v) { it.title = v; save(); } });
-    title.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); detail.focus(); } });
-    const detail = h('input', { class: 'dr-detail', placeholder: 'Phone, email, company, amount…', 'aria-label': 'Detail', value: it.detail });
-    detail.addEventListener('input', () => { it.detail = detail.value; save(); });
-    body.append(title, detail);
-
-    // follow-up
-    const date = h('input', { type: 'date', class: 'date-in', 'aria-label': 'Follow-up date', value: it.followUp });
-    const fuLabel = h('span', { class: 'fu-label' });
-    const setFu = v => { it.followUp = v; date.value = v; save(); refreshFu(); };
-    const refreshFu = () => { const i = dueInfo(it.followUp); fuLabel.textContent = i ? i.label : 'No follow-up date set'; fuLabel.className = 'fu-label ' + (i ? i.cls : ''); };
-    date.addEventListener('change', () => setFu(date.value));
-    refreshFu();
-    body.append(h('div', { class: 'lbl' }, 'Follow up'),
-      h('div', { class: 'fu' },
-        date,
-        ...[['Today', 0], ['Tomorrow', 1], ['+3 days', 3], ['Next week', 7]].map(([l, n]) => h('button', { class: 'chip', onclick: () => setFu(addDays(n)) }, l)),
-        h('button', { class: 'chip', onclick: () => setFu('') }, 'Clear')),
-      fuLabel);
-
-    // notes
-    const ta = h('textarea', { class: 'note-in', placeholder: 'Worked it but not done? What happened, what’s next…', 'aria-label': 'New note' });
-    const notes = h('div', { class: 'notes' });
-    const addNote = () => {
-      const v = ta.value.trim(); if (!v) { ta.focus(); return; }
-      it.notes.push({ id: uid(), text: v, at: Date.now() });
-      ta.value = ''; save(); drawNotes();
-    };
-    ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); addNote(); } });
-    function drawNotes() {
-      notes.replaceChildren();
-      if (!it.notes.length) { notes.append(h('div', { class: 'nonotes' }, 'No notes yet.')); return; }
-      [...it.notes].reverse().forEach(n => notes.append(h('div', { class: 'note' },
-        editable('div', 'nt', n.text, v => { if (!v) return false; n.text = v; save(); }, { multiline: true }),
-        h('div', { class: 'nm' }, fmtStamp(n.at),
-          h('button', { title: 'Delete note', onclick: () => { it.notes = it.notes.filter(x => x !== n); save(); drawNotes(); } }, 'delete')))));
-    }
-    drawNotes();
-    body.append(h('div', { class: 'lbl' }, 'Notes'), ta,
-      h('div', { class: 'note-actions' },
-        h('button', { class: 'btn', onclick: addNote }, 'Add note'),
-        h('span', { class: 'hint' }, '⌘/Ctrl + Enter')),
-      notes);
-    d.append(body);
-
-    d.append(h('div', { class: 'dr-f' },
-      it.done
-        ? h('button', { class: 'btn ok', onclick: () => { flushNote(); closeDrawer(false); restore(it.id); } }, '↺ Move back to list')
-        : h('button', { class: 'btn ok', onclick: () => { flushNote(); closeDrawer(false); complete(it.id); } }, '✓ Mark complete'),
-      h('div', { class: 'spacer' }),
-      h('button', { class: 'btn danger', onclick: () => { closeDrawer(false); removeItem(it.id); } }, 'Delete')));
-
-    // keep a typed-but-unsaved note when the drawer closes
-    function flushNote() { if (ta.value.trim()) addNote(); }
-    d._flush = flushNote;
-
+    d.replaceChildren(...nodes);
+    drawerCtx = ctx;
     $('#scrim').classList.add('open');
     d.classList.add('open');
-    requestAnimationFrame(() => autosize(title));
   }
-
   function closeDrawer(rerender = true) {
     const d = $('#drawer');
     if (!d.classList.contains('open')) return;
-    if (d._flush) d._flush();
+    const ctx = drawerCtx; drawerCtx = null;
+    if (ctx && ctx.onClose) ctx.onClose();
     d.classList.remove('open');
     $('#scrim').classList.remove('open');
-    drawerId = null; d._flush = null;
     if (rerender) render();
   }
 
-  // ---------- categories modal ----------
-  function openCategories() {
+  function followUpSection(obj) {
+    const date = h('input', { type: 'date', class: 'date-in', 'aria-label': 'Follow-up date', value: obj.followUp });
+    const fuLabel = h('span', { class: 'fu-label' });
+    const refresh = () => { const i = dueInfo(obj.followUp); fuLabel.textContent = i ? i.label : 'No follow-up date set'; fuLabel.className = 'fu-label ' + (i ? i.cls : ''); };
+    const setFu = v => { obj.followUp = v; date.value = v; save(); refresh(); };
+    date.addEventListener('change', () => setFu(date.value));
+    refresh();
+    return [h('div', { class: 'lbl' }, 'Follow up'),
+      h('div', { class: 'fu' }, date,
+        ...[['Today', 0], ['Tomorrow', 1], ['+3 days', 3], ['Next week', 7]].map(([l, n]) => h('button', { class: 'chip', onclick: () => setFu(addDays(n)) }, l)),
+        h('button', { class: 'chip', onclick: () => setFu('') }, 'Clear')),
+      fuLabel];
+  }
+
+  function notesSection(obj, placeholder) {
+    const ta = h('textarea', { class: 'note-in', placeholder, 'aria-label': 'New note' });
+    const notes = h('div', { class: 'notes' });
+    const addNote = () => {
+      const v = ta.value.trim(); if (!v) { ta.focus(); return; }
+      obj.notes.push({ id: uid(), text: v, at: Date.now() });
+      ta.value = ''; save(); draw();
+    };
+    ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); addNote(); } });
+    function draw() {
+      notes.replaceChildren();
+      if (!obj.notes.length) { notes.append(h('div', { class: 'nonotes' }, 'No notes yet.')); return; }
+      [...obj.notes].reverse().forEach(n => notes.append(h('div', { class: 'note' },
+        editable('div', 'nt', n.text, v => { if (!v) return false; n.text = v; save(); }, { multiline: true }),
+        h('div', { class: 'nm' }, fmtStamp(n.at),
+          h('button', { title: 'Delete note', onclick: () => { obj.notes = obj.notes.filter(x => x !== n); save(); draw(); } }, 'delete')))));
+    }
+    draw();
+    return {
+      nodes: [h('div', { class: 'lbl' }, 'Notes'), ta,
+        h('div', { class: 'note-actions' }, h('button', { class: 'btn', onclick: addNote }, 'Add note'), h('span', { class: 'hint' }, '⌘/Ctrl + Enter')),
+        notes],
+      flush: () => { if (ta.value.trim()) addNote(); },
+    };
+  }
+
+  function drawerHeader(select) {
+    return h('div', { class: 'dr-h' }, select, h('div', { class: 'spacer' }),
+      h('button', { class: 'iconbtn', 'aria-label': 'Close', onclick: () => closeDrawer() }, '✕'));
+  }
+
+  function openItemDrawer(id) {
+    const it = byId(id); if (!it) return;
+    hidePop();
+    const sel = h('select', { class: 'catsel', 'aria-label': 'Category', onchange: e => { it.catId = e.target.value; save(); } },
+      state.categories.map(c => h('option', { value: c.id, selected: c.id === it.catId }, `${c.icon} ${c.name}`)));
+
+    const title = h('textarea', { class: 'dr-title', rows: 1, placeholder: 'Who / what', 'aria-label': 'Title' });
+    title.value = it.title;
+    const detail = h('input', { class: 'dr-detail', placeholder: 'Phone, email, company, amount…', 'aria-label': 'Detail', value: it.detail });
+    title.addEventListener('input', () => { autosize(title); const v = title.value.replace(/\s+/g, ' ').trim(); if (v) { it.title = v; save(); } });
+    title.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); detail.focus(); } });
+    detail.addEventListener('input', () => { it.detail = detail.value; save(); });
+
+    const notes = notesSection(it, 'Worked it but not done? What happened, what’s next…');
+    const body = h('div', { class: 'dr-body' }, title, detail, ...followUpSection(it), ...notes.nodes);
+    const foot = h('div', { class: 'dr-f' },
+      it.done
+        ? h('button', { class: 'btn ok', onclick: () => { closeDrawer(false); restore(it.id); } }, '↺ Move back to list')
+        : h('button', { class: 'btn ok', onclick: () => { closeDrawer(false); complete(it.id); } }, '✓ Mark complete'),
+      h('div', { class: 'spacer' }),
+      h('button', { class: 'btn danger', onclick: () => { closeDrawer(false); removeItem(it.id); } }, 'Delete'));
+    showDrawer([drawerHeader(sel), body, foot], { kind: 'item', id, onClose: notes.flush });
+    requestAnimationFrame(() => autosize(title));
+  }
+
+  function newLead() {
+    const lineId = (state.leadLines[0] || {}).id; if (!lineId) return;
+    const l = addLead(lineId, '', leadFilter.source || '');
+    openLeadDrawer(l.id, { isNew: true });
+  }
+
+  function openLeadDrawer(id, { isNew = false } = {}) {
+    const l = leadById(id); if (!l) return;
+    hidePop();
+    const name = h('textarea', { class: 'dr-title', rows: 1, placeholder: 'Lead name', 'aria-label': 'Lead name' });
+    name.value = l.name;
+    name.addEventListener('input', () => { autosize(name); const v = name.value.replace(/\s+/g, ' ').trim(); if (v) { l.name = v; save(); } });
+    name.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); src.focus(); } });
+
+    const input = (key, ph, extra = {}) => {
+      const el = h('input', { value: l[key], placeholder: ph, ...extra });
+      el.addEventListener('input', () => { l[key] = el.value; save(); });
+      return el;
+    };
+    const src = input('source', 'Who referred them / where from', { list: 'sourcesList' });
+    const fields = h('div', { class: 'fgrid' },
+      h('label', { class: 'field' }, h('span', {}, 'Lead type'),
+        h('select', { class: 'catsel', style: 'width:100%;padding:8px 10px', onchange: e => { l.lineId = e.target.value; save(); } },
+          state.leadLines.map(c => h('option', { value: c.id, selected: c.id === l.lineId }, `${c.icon} ${c.name}`)))),
+      h('label', { class: 'field' }, h('span', {}, 'Referral source'), src),
+      h('label', { class: 'field' }, h('span', {}, 'Phone / email'), input('detail', '(555) 555-5555', { inputmode: 'text' })),
+      h('label', { class: 'field' }, h('span', {}, 'Product / coverage'), input('product', 'e.g. 20-yr term, auto + home, BOP')),
+      h('label', { class: 'field' }, h('span', {}, 'Premium'), input('premium', '$', { inputmode: 'decimal' })),
+      h('label', { class: 'field' }, h('span', {}, 'Added'), h('input', { value: fmtStamp(l.createdAt), disabled: true, style: 'color:var(--muted)' })));
+
+    const seg = h('div', { class: 'sseg' });
+    const hist = h('div', { class: 'hist' });
+    const drawStatus = () => {
+      seg.replaceChildren(...STATUSES.map(s => h('button', {
+        class: s.key === l.status ? 'on' : '', style: sv(s.key), title: s.label,
+        onclick: () => { setLeadStatus(l, s.key, { quiet: true }); drawStatus(); },
+      }, h('i'), s.short)));
+      hist.replaceChildren(...[...l.history].reverse().map(x => h('div', { style: sv(x.status) }, h('i'), ST[x.status].short, h('span', { style: 'color:var(--faint)' }, '· ' + fmtStamp(x.at)))));
+    };
+    drawStatus();
+
+    const notes = notesSection(l, 'What happened? Quote details, next step…');
+    const body = h('div', { class: 'dr-body' }, name, fields,
+      h('div', { class: 'lbl' }, 'Status'), seg,
+      ...followUpSection(l), ...notes.nodes,
+      h('div', { class: 'lbl' }, 'Status history'), hist);
+    const foot = h('div', { class: 'dr-f' },
+      isNew ? h('button', { class: 'btn ok', onclick: () => closeDrawer() }, 'Save lead') : null,
+      h('div', { class: 'spacer' }),
+      h('button', { class: 'btn danger', onclick: () => { closeDrawer(false); removeLead(l.id); } }, isNew ? 'Cancel' : 'Delete'));
+    showDrawer([drawerHeader(h('span', { class: 'mh' }, isNew ? 'New lead' : 'Lead')), body, foot], {
+      kind: 'lead', id,
+      onClose: () => { notes.flush(); if (!l.name.trim()) { state.leads = state.leads.filter(x => x !== l); save(); } },
+    });
+    requestAnimationFrame(() => { autosize(name); if (isNew) name.focus(); });
+  }
+
+  // ---------- list editor (to-do categories / lead types) ----------
+  function openListEditor(kind) {
+    const isLines = kind === 'lines';
+    const cfg = isLines
+      ? { title: 'Lead types', get: () => state.leadLines, set: v => { state.leadLines = v; }, rows: () => state.leads, field: 'lineId',
+          open: x => x.status !== 'closed', purge: id => { state.leads = state.leads.filter(x => x.lineId !== id); }, noun: 'lead', add: 'lead type' }
+      : { title: 'To-do categories', get: () => state.categories, set: v => { state.categories = v; }, rows: () => state.items, field: 'catId',
+          open: x => !x.done, purge: id => { state.items = state.items.filter(x => x.catId !== id); }, noun: 'item', add: 'category' };
     const m = $('#modal');
     const list = h('div', {});
     const draw = () => {
       list.replaceChildren();
-      state.categories.forEach((c, i) => {
-        const count = state.items.filter(x => x.catId === c.id && !x.done).length;
+      const arr = cfg.get();
+      arr.forEach((c, i) => {
+        const count = cfg.rows().filter(x => x[cfg.field] === c.id && cfg.open(x)).length;
         const icon = h('input', { class: 'icon-in', value: c.icon, maxlength: 4, 'aria-label': 'Icon' });
         icon.addEventListener('input', () => { c.icon = icon.value; save(); });
-        const name = h('input', { class: 'name-in', value: c.name, 'aria-label': 'Category name' });
+        const name = h('input', { class: 'name-in', value: c.name, 'aria-label': 'Name' });
         name.addEventListener('input', () => { if (name.value.trim()) { c.name = name.value.trim(); save(); } });
-        const move = dir => { const j = i + dir; if (j < 0 || j >= state.categories.length) return;
-          [state.categories[i], state.categories[j]] = [state.categories[j], state.categories[i]]; save(); draw(); };
+        const move = dir => { const j = i + dir; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; save(); draw(); };
         list.append(h('div', { class: 'catrow' }, icon, name,
           h('span', { class: 'ct' }, `${count} open`),
           h('button', { class: 'ghostbtn', title: 'Move up', disabled: i === 0, onclick: () => move(-1) }, '↑'),
-          h('button', { class: 'ghostbtn', title: 'Move down', disabled: i === state.categories.length - 1, onclick: () => move(1) }, '↓'),
-          h('button', { class: 'ghostbtn del', title: 'Delete category', onclick: () => {
-            if (state.categories.length === 1) { alert('You need at least one category.'); return; }
-            const all = state.items.filter(x => x.catId === c.id).length;
-            if (all && !confirm(`Delete “${c.name}” and its ${all} item${all > 1 ? 's' : ''} (including completed)?`)) return;
-            state.categories = state.categories.filter(x => x !== c);
-            state.items = state.items.filter(x => x.catId !== c.id);
+          h('button', { class: 'ghostbtn', title: 'Move down', disabled: i === arr.length - 1, onclick: () => move(1) }, '↓'),
+          h('button', { class: 'ghostbtn del', title: 'Delete', onclick: () => {
+            if (arr.length === 1) { alert(`You need at least one ${cfg.add}.`); return; }
+            const all = cfg.rows().filter(x => x[cfg.field] === c.id).length;
+            if (all && !confirm(`Delete “${c.name}” and its ${all} ${cfg.noun}${all > 1 ? 's' : ''} (including completed/closed)?`)) return;
+            cfg.set(arr.filter(x => x !== c)); cfg.purge(c.id);
             save(); draw();
           } }, '✕')));
       });
     };
     draw();
     m.replaceChildren(
-      h('div', { class: 'dr-h' }, h('span', { class: 'mh' }, 'Categories'), h('div', { class: 'spacer' }),
+      h('div', { class: 'dr-h' }, h('span', { class: 'mh' }, cfg.title), h('div', { class: 'spacer' }),
         h('button', { class: 'iconbtn', 'aria-label': 'Close', onclick: closeModal }, '✕')),
       h('div', { class: 'dr-body' }, list),
       h('div', { class: 'dr-f' },
         h('button', { class: 'btn light', onclick: () => {
-          state.categories.push({ id: uid(), icon: '•', name: 'New category' }); save(); draw();
+          cfg.get().push({ id: uid(), icon: '•', name: `New ${cfg.add}` }); save(); draw();
           const ins = list.querySelectorAll('.name-in'); const last = ins[ins.length - 1]; last.focus(); last.select();
-        } }, '+ Add category'),
+        } }, `+ Add ${cfg.add}`),
         h('div', { class: 'spacer' }),
         h('button', { class: 'btn', onclick: closeModal }, 'Done')));
+    hidePop();
     $('#scrim').classList.add('open');
     m.classList.add('open');
   }
@@ -718,8 +1124,10 @@
     r.onload = () => {
       try {
         const data = JSON.parse(r.result);
-        if (!Array.isArray(data.categories) || !Array.isArray(data.items)) throw new Error('bad');
-        if (!confirm(`Replace your current list with this backup (${data.items.length} items)?`)) return;
+        const okTodo = Array.isArray(data.categories) && Array.isArray(data.items);
+        if (!okTodo && !Array.isArray(data.leads)) throw new Error('bad');
+        const ni = (data.items || []).length, nl = (data.leads || []).length;
+        if (!confirm(`Replace everything with this backup (${ni} to-do item${ni === 1 ? '' : 's'}, ${nl} lead${nl === 1 ? '' : 's'})?`)) return;
         state = normalize(data); save(); render(); toast('Backup imported');
       } catch { alert('That file isn’t a valid backup from this app.'); }
     };
@@ -727,34 +1135,41 @@
   }
 
   // ---------- wiring ----------
-  const titleEl = $('#title');
-  titleEl.replaceWith(Object.assign(editable('h1', 'title', state.title, v => { if (!v) return false; state.title = v; document.title = v; save(); }), { id: 'title', title: 'Click to rename' }));
+  $('#title').replaceWith(Object.assign(editable('h1', 'title', state.title, v => { if (!v) return false; state.title = v; document.title = v; save(); }), { id: 'title', title: 'Click to rename' }));
   document.title = state.title;
   $('#today').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 
-  $('#tabs').addEventListener('click', e => {
+  $('#nav').addEventListener('click', e => {
+    const s = e.target.closest('[data-section]');
+    if (s) { state.section = s.dataset.section; save(); render(); window.scrollTo({ top: 0 }); return; }
     const b = e.target.closest('.tab'); if (!b) return;
-    state.view = b.dataset.view; save(); render(); window.scrollTo({ top: 0 });
+    if (state.section === 'leads') state.leadView = b.dataset.view; else state.view = b.dataset.view;
+    save(); render(); window.scrollTo({ top: 0 });
   });
   $('#search').addEventListener('input', render);
-  $('#menuBtn').addEventListener('click', e => { e.stopPropagation(); $('#menu').classList.toggle('open'); });
-  document.addEventListener('click', e => { if (!e.target.closest('.menu-wrap')) $('#menu').classList.remove('open'); });
+  $('#menuBtn').addEventListener('click', e => { e.stopPropagation(); hidePop(); $('#menu').classList.toggle('open'); });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.menu-wrap')) $('#menu').classList.remove('open');
+    if (!e.target.closest('#pop')) hidePop();
+  });
+  window.addEventListener('resize', hidePop);
   $('#menu').addEventListener('click', e => {
     const act = e.target.dataset.act; if (!act) return;
     $('#menu').classList.remove('open');
     if (act === 'lock') lock();
-    if (act === 'cats') openCategories();
-    if (act === 'print') { if (state.view !== 'active') { state.view = 'active'; render(); } setTimeout(() => window.print(), 50); }
+    if (act === 'cats') openListEditor('cats');
+    if (act === 'lines') openListEditor('lines');
+    if (act === 'print') { if (state.section === 'todo' && state.view !== 'active') { state.view = 'active'; render(); } setTimeout(() => window.print(), 50); }
     if (act === 'export') exportJson();
     if (act === 'import') $('#importFile').click();
-    if (act === 'reset' && confirm('Erase every category, item and note on this device? This can’t be undone.')) { state = fresh(); save(); render(); }
+    if (act === 'reset' && confirm('Erase every to-do, lead, category and note on this device? This can’t be undone.')) { state = fresh(); save(); render(); }
   });
   $('#importFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) importJson(f); e.target.value = ''; });
   $('#scrim').addEventListener('click', () => { closeDrawer(); if ($('#modal').classList.contains('open')) closeModal(); });
 
   document.addEventListener('keydown', e => {
     if (isLocked()) return;
-    if (e.key === 'Escape') { if ($('#modal').classList.contains('open')) closeModal(); else closeDrawer(); }
+    if (e.key === 'Escape') { hidePop(); if ($('#modal').classList.contains('open')) closeModal(); else closeDrawer(); }
     const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
     if (e.key === '/' && !typing) { e.preventDefault(); $('#search').focus(); }
   });
@@ -765,7 +1180,7 @@
   const PASS_SALT = 'ultimate-todo-list:';
   const UNLOCK_KEY = 'ultimate-todo-list:unlocked';
   const AUTO_LOCK_MS = 15 * 60 * 1000; // re-lock after 15 min away from the tab
-  const isLocked = () => document.body.classList.contains('locked');
+  function isLocked() { return document.body.classList.contains('locked'); }
 
   function sha256(str) {
     const rr = (v, a) => (v >>> a) | (v << (32 - a));
@@ -803,7 +1218,7 @@
   const drawDots = () => [...$('#dots').children].forEach((d, i) => d.classList.toggle('on', i < entered.length));
 
   function lock() {
-    closeDrawer(false);
+    closeDrawer(false); hidePop();
     $('#modal').classList.remove('open'); $('#scrim').classList.remove('open'); $('#menu').classList.remove('open');
     try { sessionStorage.removeItem(UNLOCK_KEY); } catch {}
     document.body.classList.add('locked');
@@ -815,6 +1230,7 @@
     try { sessionStorage.setItem(UNLOCK_KEY, '1'); } catch {}
     $('#lock').hidden = true;
     document.body.classList.remove('locked');
+    lockSub.textContent = '';
     state = load();
     render();
   }
@@ -845,7 +1261,7 @@
   });
 
   // keep multiple tabs in sync
-  window.addEventListener('storage', e => { if (e.key === KEY && !isLocked() && !drawerId && !$('#modal').classList.contains('open')) { state = load(); render(); } });
+  window.addEventListener('storage', e => { if (e.key === KEY && !isLocked() && !drawerCtx && !$('#modal').classList.contains('open')) { state = load(); render(); } });
   // roll follow-up labels over at midnight / when coming back; auto-lock after time away
   let lastDay = ymd(), hiddenAt = 0;
   document.addEventListener('visibilitychange', () => {
