@@ -44,7 +44,7 @@
   .seg{display:inline-flex;background:#e8e4db;border-radius:999px;padding:3px;gap:2px;flex:none}
   .seg button{border:0;background:transparent;padding:6px 16px;border-radius:999px;font-weight:650;color:var(--muted);white-space:nowrap}
   .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-  .seg button[data-section=leads].on{box-shadow:inset 0 -3px 0 var(--p-turq),0 1px 3px rgba(0,0,0,.12)}
+  .seg button[data-section=leads].on,.seg button[data-section=recruits].on{box-shadow:inset 0 -3px 0 var(--p-turq),0 1px 3px rgba(0,0,0,.12)}
   .navsep{width:1px;height:22px;background:var(--line);flex:none}
   .tabs{display:flex;gap:4px}
   .tab{border:0;background:transparent;padding:7px 14px;border-radius:999px;color:var(--muted);font-weight:550;white-space:nowrap}
@@ -153,6 +153,46 @@
   .tbl .num{text-align:right;font-variant-numeric:tabular-nums}
   .tbl tr:last-child td{border-bottom:0}
   .tbl a{color:inherit}
+
+  .card-h .hdot{width:16px;height:16px;border-radius:50%;background:var(--sc);border:1px solid rgba(0,0,0,.18);flex:none}
+  .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tbl tr.click{cursor:pointer}
+  .tbl tr.click:hover td,.tbl tr.click:focus td{background:#faf8f3}
+  .tbl tr.click:focus{outline:none}
+  .tbl tfoot td{font-weight:650;border-top:1px solid var(--line);border-bottom:0}
+  .tbl td.strong{font-weight:650}
+  .tbl tr.future td{color:var(--faint)}
+  .tbl .nowrap{white-space:nowrap}
+  .tbl .missing{color:var(--amber);font-weight:600;font-size:13px}
+  .rowdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--sc);border:1px solid rgba(0,0,0,.15);margin-right:8px;vertical-align:0}
+  /* Premium page */
+  .ph{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-size:21px;font-weight:600;margin:0}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+  .kl{font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .kv{font-size:26px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums;font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif}
+  .ks{font-size:13px;color:var(--muted);margin-top:2px}
+  .chartcard{margin-bottom:16px}
+  .bars{padding:18px 16px 12px}
+  .bars-plot{position:relative;height:200px;display:grid;grid-template-columns:repeat(12,1fr);align-items:end;border-bottom:1px solid var(--line);margin-top:18px}
+  .bcol{height:100%;padding-top:22px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;cursor:default;outline:none}
+  .bcol .bar{flex-shrink:0;width:min(24px,62%);background:#00A69E;border-radius:4px 4px 0 0;min-height:0;transition:filter .15s}
+  .bcol:hover .bar,.bcol:focus .bar{filter:brightness(.88)}
+  .bcol.future .bar{opacity:.35}
+  .blabel{flex-shrink:0;font-size:12px;font-weight:650;white-space:nowrap;color:var(--ink);margin-bottom:4px}
+  .avgline{position:absolute;left:0;right:0;border-top:1.5px dashed var(--muted);pointer-events:none;z-index:1}
+  .avgline span{position:absolute;left:0;bottom:3px;font-size:12px;color:var(--muted);background:var(--card);padding:0 4px}
+  .bars-x{display:grid;grid-template-columns:repeat(12,1fr);font-size:12px;color:var(--muted);text-align:center;padding-top:6px}
+  .bars-x .future{color:var(--faint)}
+  .tip{position:absolute;top:-8px;transform:translate(-50%,-100%);background:var(--ink);color:#fff;border-radius:8px;padding:6px 10px;font-size:13px;
+    pointer-events:none;white-space:nowrap;z-index:3;text-align:center}
+  .tip .ks{color:rgba(255,255,255,.7)}
+  .tip[hidden]{display:none}
+  /* Policies in the drawer */
+  .pol{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;border:1px solid var(--line);border-radius:10px;padding:0 12px 10px;margin-bottom:10px;
+    background:#fff;border-left:5px solid #0BE8DE}
+  .pol .field span{margin-top:10px}
+  .pol-x{grid-column:1 / -1;justify-self:end;margin-top:8px}
 
   /* Buttons / chips */
   .btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:9px;padding:8px 14px;font-weight:550}
@@ -421,18 +461,17 @@
   // ---------- state ----------
   let snap = null;      // last-saved fingerprint of every record, used to detect edits & deletions for sync
   let drawerCtx = null;
-  const leadFilter = { status: '', source: '' };
-  let leadSort = 'status';
   let state = null; // loaded below, once every helper is defined
 
   function fresh() {
     return {
       title: 'Top Priorities', titleAt: 0,
-      section: 'todo', view: 'active', leadView: 'pipeline',
+      section: 'todo', view: 'active', leadView: 'pipeline', recruitView: 'pipeline',
       categories: DEFAULT_CATS.map(([id, icon, name], pos) => ({ id, icon, name, pos, updatedAt: 0 })),
       items: [],
       leadLines: DEFAULT_LINES.map(([id, icon, name], pos) => ({ id, icon, name, pos, updatedAt: 0 })),
       leads: [],
+      recruits: [],
       deleted: {},
     };
   }
@@ -450,9 +489,10 @@
       out.deleted = {};
       Object.keys(s.deleted).sort().forEach(k => { const t = Number(s.deleted[k]); if (t) out.deleted[k] = t; });
     }
-    if (['todo', 'leads'].includes(s.section)) out.section = s.section;
+    if (['todo', 'leads', 'recruits'].includes(s.section)) out.section = s.section;
     if (['active', 'followups', 'completed'].includes(s.view)) out.view = s.view;
-    if (['pipeline', 'followups', 'books'].includes(s.leadView)) out.leadView = s.leadView;
+    if (['pipeline', 'followups', 'books', 'premium'].includes(s.leadView)) out.leadView = s.leadView;
+    if (['pipeline', 'followups', 'books'].includes(s.recruitView)) out.recruitView = s.recruitView;
 
     if (Array.isArray(s.categories) && s.categories.length) out.categories = cleanList(s.categories);
     const catIds = new Set(out.categories.map(c => c.id));
@@ -466,17 +506,33 @@
 
     if (Array.isArray(s.leadLines) && s.leadLines.length) out.leadLines = cleanList(s.leadLines);
     const lineIds = new Set(out.leadLines.map(c => c.id));
-    if (Array.isArray(s.leads)) out.leads = s.leads.filter(l => l && l.id && lineIds.has(String(l.lineId))).map(l => {
-      const status = ST[l.status] ? l.status : 'new';
-      const createdAt = Number(l.createdAt) || Date.now();
+    // Fields shared by leads & recruits
+    const pipeBase = r => {
+      const status = ST[r.status] ? r.status : 'new';
+      const createdAt = Number(r.createdAt) || Date.now();
       return {
-        id: String(l.id), lineId: String(l.lineId), name: String(l.name ?? ''), source: String(l.source ?? ''),
-        detail: String(l.detail ?? ''), product: String(l.product ?? ''), premium: String(l.premium ?? ''),
-        status, statusAt: Number(l.statusAt) || createdAt, followUp: validDate(l.followUp), notes: cleanNotes(l.notes),
-        history: Array.isArray(l.history) ? l.history.filter(x => x && ST[x.status]).map(x => ({ status: x.status, at: Number(x.at) || createdAt })) : [{ status, at: createdAt }],
-        createdAt, updatedAt: Number(l.updatedAt) || createdAt,
+        status, statusAt: Number(r.statusAt) || createdAt, followUp: validDate(r.followUp), notes: cleanNotes(r.notes),
+        history: Array.isArray(r.history) ? r.history.filter(x => x && ST[x.status]).map(x => ({ status: x.status, at: Number(x.at) || createdAt })) : [{ status, at: createdAt }],
+        createdAt, updatedAt: Number(r.updatedAt) || createdAt,
+      };
+    };
+    const str = v => String(v ?? '');
+    if (Array.isArray(s.leads)) out.leads = s.leads.filter(l => l && l.id && lineIds.has(String(l.lineId))).map(l => {
+      const base = pipeBase(l);
+      let policies = Array.isArray(l.policies) ? l.policies.filter(p => p && p.id).map(p => ({
+        id: str(p.id), number: str(p.number), written: validDate(p.written), premium: str(p.premium), product: str(p.product),
+      })) : [];
+      // Leads closed before policy tracking existed get one policy (fixed id so every device agrees)
+      if (!Array.isArray(l.policies) && base.status === 'closed') policies = [{ id: 'pol-' + l.id, number: '', written: ymd(new Date(base.statusAt)), premium: str(l.premium), product: str(l.product) }];
+      return {
+        id: str(l.id), lineId: str(l.lineId), name: str(l.name), source: str(l.source),
+        detail: str(l.detail), product: str(l.product), premium: str(l.premium), policies, ...base,
       };
     });
+    if (Array.isArray(s.recruits)) out.recruits = s.recruits.filter(r => r && r.id).map(r => ({
+      id: str(r.id), name: str(r.name), contact: str(r.contact), detail: str(r.detail), location: str(r.location),
+      lines: str(r.lines), source: str(r.source), agencyCode: str(r.agencyCode), signedDate: validDate(r.signedDate), ...pipeBase(r),
+    }));
     return out;
   }
   function load() {
@@ -494,7 +550,7 @@
   }
 
   // ---------- change tracking (for sync) ----------
-  function allRecs() { return [...state.categories, ...state.items, ...state.leadLines, ...state.leads]; }
+  function allRecs() { return [...state.categories, ...state.items, ...state.leadLines, ...state.leads, ...state.recruits]; }
   function recKey(x) { const { updatedAt, ...rest } = x; return JSON.stringify(rest); }
   function takeSnap() {
     const recs = allRecs();
@@ -522,7 +578,7 @@
     return changed;
   }
 
-  const SHARED = ['title', 'titleAt', 'categories', 'items', 'leadLines', 'leads', 'deleted'];
+  const SHARED = ['title', 'titleAt', 'categories', 'items', 'leadLines', 'leads', 'recruits', 'deleted'];
   const sharedOf = s => Object.fromEntries(SHARED.map(k => [k, s[k]]));
 
   // Merge two copies record-by-record: newest edit wins, deletions win over older edits,
@@ -555,34 +611,27 @@
       rows.forEach(r => { if (remap[r[field]]) r[field] = remap[r[field]]; });
       return out;
     };
-    const items = list(local.items, remote.items), leads = list(local.leads, remote.leads);
+    const items = list(local.items, remote.items), leads = list(local.leads, remote.leads), recruits = list(local.recruits, remote.recruits);
     const categories = dedupe(list(local.categories, remote.categories), items, 'catId');
     const leadLines = dedupe(list(local.leadLines, remote.leadLines), leads, 'lineId');
     const byCreated = (a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id);
     const titleSrc = remote.titleAt > local.titleAt ? remote : local;
     return normalize({
-      section: local.section, view: local.view, leadView: local.leadView,
+      section: local.section, view: local.view, leadView: local.leadView, recruitView: local.recruitView,
       title: titleSrc.title, titleAt: titleSrc.titleAt,
-      categories, items: items.sort(byCreated), leadLines, leads: leads.sort(byCreated), deleted: del,
+      categories, items: items.sort(byCreated), leadLines, leads: leads.sort(byCreated), recruits: recruits.sort(byCreated), deleted: del,
     });
   }
 
   const byId = id => state.items.find(i => i.id === id);
-  const leadById = id => state.leads.find(l => l.id === id);
   const catOf = it => state.categories.find(c => c.id === it.catId);
   const lineOf = l => state.leadLines.find(c => c.id === l.lineId);
   const lastNote = it => it.notes[it.notes.length - 1];
   const query = () => $('#search').value.trim().toLowerCase();
-  const allSources = () => [...new Set(state.leads.map(l => l.source.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   function matches(it, q) {
     if (!q) return true;
     const c = catOf(it);
     return [it.title, it.detail, c && c.name, ...it.notes.map(n => n.text)].join(' ').toLowerCase().includes(q);
-  }
-  function leadMatches(l, q) {
-    if (!q) return true;
-    const c = lineOf(l);
-    return [l.name, l.source, l.detail, l.product, l.premium, c && c.name, ST[l.status].short, ...l.notes.map(n => n.text)].join(' ').toLowerCase().includes(q);
   }
   function dueInfo(d) {
     if (!d) return null;
@@ -621,29 +670,72 @@
     toast(`Deleted “${it.title}”`, () => { state.items.splice(idx, 0, it); save(); render(); });
   }
 
-  // ---------- lead actions ----------
-  function addLead(lineId, name = '', source = '') {
-    const now = Date.now();
-    const l = { id: uid(), lineId, name, source, detail: '', product: '', premium: '', status: 'new', statusAt: now,
-      followUp: '', notes: [], history: [{ status: 'new', at: now }], createdAt: now };
-    state.leads.push(l);
-    return l;
+  // ---------- pipelines: Leads & Recruits share one engine ----------
+  const PIPES = {
+    leads: {
+      key: 'leads', viewKey: 'leadView', noun: 'lead', Noun: 'Lead', closedTab: 'On the books', namePh: 'Lead name',
+      recs: () => state.leads, setRecs: v => { state.leads = v; },
+      labels: { new: 'New — not worked yet', quoted: 'Quoted — in process', close: 'Go to close', closed: 'Closed — on the books' },
+      shorts: { new: 'New', quoted: 'Quoted', close: 'Go to close', closed: 'On the books' },
+    },
+    recruits: {
+      key: 'recruits', viewKey: 'recruitView', noun: 'recruit', Noun: 'Recruit', closedTab: 'Brought on', namePh: 'Agency name',
+      recs: () => state.recruits, setRecs: v => { state.recruits = v; },
+      labels: { new: 'New — not worked yet', quoted: 'In process', close: 'Go to close', closed: 'Brought on — signed' },
+      shorts: { new: 'New', quoted: 'In process', close: 'Go to close', closed: 'Brought on' },
+    },
+  };
+  const filters = { leads: { status: '', source: '' }, recruits: { status: '', source: '' } };
+  const sorts = { leads: 'status', recruits: 'status' };
+  let premiumYear = new Date().getFullYear();
+  const recById = (P, id) => P.recs().find(r => r.id === id);
+  const sourcesOf = P => [...new Set(P.recs().map(r => r.source.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const policyTotal = l => (l.policies || []).reduce((s, p) => s + num(p.premium), 0);
+  function recMatches(P, r, q) {
+    if (!q) return true;
+    const parts = [r.name, r.source, r.detail, P.shorts[r.status], ...r.notes.map(n => n.text)];
+    if (P.key === 'leads') { const c = lineOf(r); parts.push(r.product, r.premium, c && c.name, ...r.policies.flatMap(p => [p.number, p.product])); }
+    else parts.push(r.contact, r.location, r.lines, r.agencyCode);
+    return parts.join(' ').toLowerCase().includes(q);
   }
-  function setLeadStatus(l, s, { quiet = false } = {}) {
-    if (l.status === s) return;
-    const prev = { status: l.status, statusAt: l.statusAt, hlen: l.history.length };
-    l.status = s; l.statusAt = Date.now(); l.history.push({ status: s, at: l.statusAt });
+
+  function addRec(P, groupId, fields = {}) {
+    const now = Date.now();
+    const base = P.key === 'leads'
+      ? { id: uid(), lineId: groupId, name: '', source: '', detail: '', product: '', premium: '', policies: [] }
+      : { id: uid(), name: '', contact: '', detail: '', location: '', lines: '', source: '', agencyCode: '', signedDate: '' };
+    const r = Object.assign(base, { status: 'new', statusAt: now, followUp: '', notes: [], createdAt: now }, fields);
+    r.history = [{ status: r.status, at: now }];
+    P.recs().push(r);
+    return r;
+  }
+  function setStatus(P, r, s, { quiet = false } = {}) {
+    if (r.status === s) return;
+    const prev = { status: r.status, statusAt: r.statusAt, hlen: r.history.length,
+      policies: r.policies && r.policies.map(p => ({ ...p })), signedDate: r.signedDate };
+    r.status = s; r.statusAt = Date.now(); r.history.push({ status: s, at: r.statusAt });
+    if (s === 'closed') {
+      if (P.key === 'leads' && !r.policies.length) r.policies.push({ id: uid(), number: '', written: ymd(), premium: r.premium, product: r.product });
+      if (P.key === 'recruits' && !r.signedDate) r.signedDate = ymd();
+    }
     save();
     if (!drawerCtx) render();
-    if (!quiet) toast(`${l.name || 'Lead'} → ${ST[s].short}`, () => {
-      l.status = prev.status; l.statusAt = prev.statusAt; l.history.length = prev.hlen; save(); render();
+    if (quiet) return;
+    toast(`${r.name || P.Noun} → ${P.shorts[s]}`, () => {
+      if (drawerCtx && drawerCtx.id === r.id) closeDrawer(false);
+      r.status = prev.status; r.statusAt = prev.statusAt; r.history.length = prev.hlen;
+      if (prev.policies) r.policies = prev.policies;
+      if (P.key === 'recruits') r.signedDate = prev.signedDate;
+      save(); render();
     });
+    // Closing a deal: jump straight to entering the policy / signing details.
+    if (s === 'closed') openRecDrawer(P, r.id, { focus: P.key === 'leads' ? 'policy' : 'code' });
   }
-  function removeLead(id) {
-    const idx = state.leads.findIndex(l => l.id === id); if (idx < 0) return;
-    const [l] = state.leads.splice(idx, 1);
+  function removeRec(P, id) {
+    const arr = P.recs(); const idx = arr.findIndex(r => r.id === id); if (idx < 0) return;
+    const [r] = arr.splice(idx, 1);
     save(); render();
-    if (l.name) toast(`Deleted lead “${l.name}”`, () => { state.leads.splice(idx, 0, l); save(); render(); });
+    if (r.name) toast(`Deleted ${P.noun} “${r.name}”`, () => { P.recs().splice(idx, 0, r); save(); render(); });
   }
 
   // ---------- nav ----------
@@ -652,37 +744,49 @@
     const openItems = state.items.filter(i => !i.done);
     const itemFu = openItems.filter(i => i.followUp);
     const itemDue = itemFu.filter(i => daysFromToday(i.followUp) <= 0).length;
-    const openLeads = state.leads.filter(l => l.status !== 'closed');
-    const leadFu = openLeads.filter(l => l.followUp);
-    const leadDue = leadFu.filter(l => daysFromToday(l.followUp) <= 0).length;
+    const stats = P => {
+      const all = P.recs(), open = all.filter(r => r.status !== 'closed'), fu = open.filter(r => r.followUp);
+      return { open: open.length, fu: fu.length, due: fu.filter(r => daysFromToday(r.followUp) <= 0).length, closed: all.length - open.length };
+    };
+    const L = stats(PIPES.leads), R = stats(PIPES.recruits);
     const n = (v, alert) => h('span', { class: 'n' + (alert ? ' alert' : '') }, v);
-    const tab = (key, label, count, alert, cur) => h('button', { class: 'tab' + (cur === key ? ' on' : ''), 'data-view': key }, label, n(count, alert));
-
+    const tab = (key, label, count, alert, cur) => h('button', { class: 'tab' + (cur === key ? ' on' : ''), 'data-view': key }, label, count == null ? null : n(count, alert));
+    const segBtn = (key, label, count, alert) => h('button', { class: state.section === key ? 'on' : '', 'data-section': key }, label, n(count, alert));
     const seg = h('div', { class: 'seg', role: 'tablist' },
-      h('button', { class: state.section === 'todo' ? 'on' : '', 'data-section': 'todo' }, 'To-Do', n(openItems.length, itemDue > 0)),
-      h('button', { class: state.section === 'leads' ? 'on' : '', 'data-section': 'leads' }, 'Leads', n(openLeads.length, leadDue > 0)));
-    const tabs = state.section === 'leads'
-      ? h('div', { class: 'tabs' },
-          tab('pipeline', 'Pipeline', openLeads.length, false, state.leadView),
-          tab('followups', 'Follow-ups', leadDue || leadFu.length, leadDue > 0, state.leadView),
-          tab('books', 'On the books', state.leads.length - openLeads.length, false, state.leadView))
-      : h('div', { class: 'tabs' },
-          tab('active', 'To work', openItems.length, false, state.view),
-          tab('followups', 'Follow-ups', itemDue || itemFu.length, itemDue > 0, state.view),
-          tab('completed', 'Completed', state.items.length - openItems.length, false, state.view));
+      segBtn('todo', 'To-Do', openItems.length, itemDue > 0),
+      segBtn('leads', 'Leads', L.open, L.due > 0),
+      segBtn('recruits', 'Recruits', R.open, R.due > 0));
+    let tabs;
+    if (state.section === 'leads') tabs = h('div', { class: 'tabs' },
+      tab('pipeline', 'Pipeline', L.open, false, state.leadView),
+      tab('followups', 'Follow-ups', L.due || L.fu, L.due > 0, state.leadView),
+      tab('books', 'On the books', L.closed, false, state.leadView),
+      tab('premium', 'Premium', null, false, state.leadView));
+    else if (state.section === 'recruits') tabs = h('div', { class: 'tabs' },
+      tab('pipeline', 'Pipeline', R.open, false, state.recruitView),
+      tab('followups', 'Follow-ups', R.due || R.fu, R.due > 0, state.recruitView),
+      tab('books', 'Brought on', R.closed, false, state.recruitView));
+    else tabs = h('div', { class: 'tabs' },
+      tab('active', 'To work', openItems.length, false, state.view),
+      tab('followups', 'Follow-ups', itemDue || itemFu.length, itemDue > 0, state.view),
+      tab('completed', 'Completed', state.items.length - openItems.length, false, state.view));
     nav.replaceChildren(seg, h('span', { class: 'navsep' }), tabs);
-    $('#search').placeholder = state.section === 'leads' ? 'Search leads…  ( / )' : 'Search to-dos…  ( / )';
+    $('#search').placeholder = { todo: 'Search to-dos…  ( / )', leads: 'Search leads & policies…  ( / )', recruits: 'Search recruits…  ( / )' }[state.section];
   }
 
   function render() {
     hidePop();
     const a = document.activeElement;
-    const refocus = a && a.dataset && (a.dataset.add ? `[data-add="${a.dataset.add}"]` : a.dataset.addlead ? `[data-addlead="${a.dataset.addlead}"]` : null);
+    const refocus = a && a.dataset && (a.dataset.add ? `[data-add="${a.dataset.add}"]` : a.dataset.addrec ? `[data-addrec="${a.dataset.addrec}"]` : null);
+    const P = PIPES[state.section];
     let node;
-    if (state.section === 'leads') node = state.leadView === 'books' ? renderBooks() : state.leadView === 'followups' ? renderLeadFollowups() : renderPipeline();
-    else node = state.view === 'completed' ? renderCompleted() : state.view === 'followups' ? renderFollowups() : renderActive();
+    if (P) {
+      const v = state[P.viewKey];
+      node = v === 'books' ? renderBooks(P) : v === 'followups' ? renderPipeFollowups(P)
+        : v === 'premium' && P.key === 'leads' ? renderPremium() : renderPipeline(P);
+    } else node = state.view === 'completed' ? renderCompleted() : state.view === 'followups' ? renderFollowups() : renderActive();
     $('#view').replaceChildren(node);
-    $('#sourcesList').replaceChildren(...allSources().map(s => h('option', { value: s })));
+    $('#sourcesList').replaceChildren(...(P ? sourcesOf(P) : []).map(s => h('option', { value: s })));
     renderNav();
     if (refocus) { const el = document.querySelector(refocus); if (el) el.focus({ preventScroll: true }); }
   }
@@ -822,41 +926,51 @@
     save(); render();
   }
 
-  // ---------- lead views ----------
-  function leadRow(l, { showLine = false } = {}) {
-    const s = ST[l.status];
-    const row = h('div', { class: 'lead', 'data-id': l.id, style: sv(l.status) });
-    const dot = h('button', { class: 'sdot', title: `${s.label} — tap to change`, 'aria-label': `Status: ${s.label}. Change status` });
-    dot.addEventListener('click', e => { e.stopPropagation(); statusPop(dot, l); });
+  // ---------- pipeline views (leads & recruits) ----------
+  function recRow(P, r, { showGroup = false } = {}) {
+    const isLead = P.key === 'leads', closed = r.status === 'closed';
+    const row = h('div', { class: 'lead', 'data-id': r.id, style: sv(r.status) });
+    const dot = h('button', { class: 'sdot', title: `${P.labels[r.status]} — tap to change`, 'aria-label': `Status: ${P.labels[r.status]}. Change status` });
+    dot.addEventListener('click', e => { e.stopPropagation(); statusPop(dot, P, r); });
+    const open = () => openRecDrawer(P, r.id);
 
     const body = h('div', { class: 'body' });
-    body.append(editable('div', 't', l.name || '(no name)', v => { if (!v) return false; l.name = v; save(); }));
-    body.append(editable('div', 'd', l.detail, v => { l.detail = v; save(); }, { ph: 'Phone / email…' }));
+    body.append(editable('div', 't', r.name || '(no name)', v => { if (!v) return false; r.name = v; save(); }));
+    body.append(editable('div', 'd', r.detail, v => { r.detail = v; save(); }, { ph: 'Phone / email…' }));
 
     const meta = h('div', { class: 'meta' });
-    const chip = h('button', { class: 'schip', title: 'Change status' }, s.short);
-    chip.addEventListener('click', e => { e.stopPropagation(); statusPop(chip, l); });
+    const chip = h('button', { class: 'schip', title: 'Change status' }, P.shorts[r.status]);
+    chip.addEventListener('click', e => { e.stopPropagation(); statusPop(chip, P, r); });
     meta.append(chip);
-    const line = lineOf(l);
-    if (showLine && line) meta.append(h('span', { class: 'badge' }, `${line.icon} ${line.name}`));
-    if (l.source) meta.append(h('span', { class: 'badge src', title: 'Referral source' }, `via ${l.source}`));
-    if (l.product) meta.append(h('span', { class: 'badge' }, l.product));
-    if (num(l.premium)) meta.append(h('span', { class: 'badge' }, money(num(l.premium))));
-    if (l.status === 'closed') meta.append(h('span', { class: 'badge' }, `Closed ${fmtDay(l.statusAt)}`));
-    else {
-      const due = dueInfo(l.followUp);
-      if (due) meta.append(h('button', { class: 'badge ' + due.cls, onclick: () => openLeadDrawer(l.id) }, '↻ ' + due.label));
-      const days = Math.floor((Date.now() - l.statusAt) / 864e5);
-      if (days >= 1) meta.append(h('span', { class: 'badge', title: `In “${s.short}” since ${fmtDay(l.statusAt)}` }, `${days}d in stage`));
+    const badge = (text, { cls = '', title, onclick } = {}) => meta.append(h(onclick ? 'button' : 'span', { class: 'badge ' + cls, title, onclick }, text));
+    if (isLead) { const line = lineOf(r); if (showGroup && line) badge(`${line.icon} ${line.name}`); }
+    else { if (r.contact) badge(r.contact, { title: 'Principal / contact' }); if (r.location) badge(r.location); }
+    if (r.source) badge(`via ${r.source}`, { cls: 'src', title: 'Referral source' });
+    if (isLead && closed) {
+      const tot = policyTotal(r);
+      if (tot) badge(money(tot) + (r.policies.length > 1 ? ` · ${r.policies.length} policies` : ''));
+      r.policies.filter(p => p.number).forEach(p => badge(`#${p.number}`, { title: `Policy ${p.number}${p.written ? ' · written ' + fmtDate(p.written) : ''}` }));
+      if (!r.policies.length || r.policies.some(p => !p.number || !p.written)) badge('Add policy info', { cls: 'today', onclick: () => openRecDrawer(P, r.id, { focus: 'policy' }) });
+    } else if (isLead) {
+      if (r.product) badge(r.product);
+      if (num(r.premium)) badge(`${money(num(r.premium))} quoted`);
+    } else if (closed) {
+      if (r.signedDate) badge(`Signed ${fmtDate(r.signedDate)}`);
+      if (r.agencyCode) badge(`Code ${r.agencyCode}`);
+    } else if (r.lines) badge(r.lines, { title: 'Lines they write' });
+    if (!closed) {
+      const due = dueInfo(r.followUp);
+      if (due) badge('↻ ' + due.label, { cls: due.cls, onclick: open });
+      const days = Math.floor((Date.now() - r.statusAt) / 864e5);
+      if (days >= 1) badge(`${days}d in stage`, { title: `In “${P.shorts[r.status]}” since ${fmtDay(r.statusAt)}` });
     }
-    if (l.notes.length) meta.append(h('button', { class: 'badge', onclick: () => openLeadDrawer(l.id) }, `${l.notes.length} note${l.notes.length > 1 ? 's' : ''}`));
+    if (r.notes.length) badge(`${r.notes.length} note${r.notes.length > 1 ? 's' : ''}`, { onclick: open });
     body.append(meta);
 
-    const ln = lastNote(l);
-    if (ln && l.status !== 'closed') body.append(h('div', { class: 'lastnote', title: 'Open notes', onclick: () => openLeadDrawer(l.id) }, ln.text));
-
+    const ln = lastNote(r);
+    if (ln && !closed) body.append(h('div', { class: 'lastnote', title: 'Open notes', onclick: open }, ln.text));
     row.append(dot, body, h('div', { class: 'row-actions' },
-      h('button', { class: 'ghostbtn', onclick: () => openLeadDrawer(l.id), title: 'Lead details, notes & follow-up' }, 'Open')));
+      h('button', { class: 'ghostbtn', onclick: open, title: 'Details, notes & follow-up' }, 'Open')));
     return row;
   }
 
@@ -867,146 +981,289 @@
     newest: (a, b) => b.createdAt - a.createdAt,
   };
 
-  function sourceSelect() {
-    const sources = allSources();
-    if (leadFilter.source && !sources.includes(leadFilter.source)) leadFilter.source = '';
-    return h('select', { class: 'sel', 'aria-label': 'Filter by referral source', onchange: e => { leadFilter.source = e.target.value; render(); } },
-      h('option', { value: '' }, 'All referral sources'),
-      sources.map(s => h('option', { value: s, selected: s === leadFilter.source }, s)));
-  }
-
-  function renderPipeline() {
-    const q = query();
-    const open = state.leads.filter(l => l.status !== 'closed');
-    const wrap = h('div', {});
-
+  function legendBar(P) {
+    const f = filters[P.key];
     const legend = h('div', { class: 'legend' }, h('span', { class: 'legend-t' }, 'Color key'));
     for (const s of STATUSES) {
-      const count = state.leads.filter(l => l.status === s.key).length;
-      const cls = 'key' + (leadFilter.status === s.key ? ' on' : '') + (leadFilter.status && leadFilter.status !== s.key ? ' dim' : '');
+      const count = P.recs().filter(r => r.status === s.key).length;
+      const cls = 'key' + (f.status === s.key ? ' on' : '') + (f.status && f.status !== s.key ? ' dim' : '');
       legend.append(h('button', {
-        class: cls, style: sv(s.key), title: s.key === 'closed' ? 'Show leads on the books' : `Show only “${s.short}”`,
+        class: cls, style: sv(s.key), title: s.key === 'closed' ? `Show ${P.closedTab.toLowerCase()}` : `Show only “${P.shorts[s.key]}”`,
         onclick: () => {
-          if (s.key === 'closed') { state.leadView = 'books'; save(); render(); window.scrollTo({ top: 0 }); return; }
-          leadFilter.status = leadFilter.status === s.key ? '' : s.key; render();
+          if (s.key === 'closed') { state[P.viewKey] = 'books'; save(); render(); window.scrollTo({ top: 0 }); return; }
+          f.status = f.status === s.key ? '' : s.key; render();
         },
-      }, h('i'), h('b', {}, s.label), h('span', { class: 'kc' }, count)));
+      }, h('i'), h('b', {}, P.labels[s.key]), h('span', { class: 'kc' }, count)));
     }
-    wrap.append(legend);
+    return legend;
+  }
+  function sourceSelect(P) {
+    const f = filters[P.key], sources = sourcesOf(P);
+    if (f.source && !sources.includes(f.source)) f.source = '';
+    return h('select', { class: 'sel', 'aria-label': 'Filter by referral source', onchange: e => { f.source = e.target.value; render(); } },
+      h('option', { value: '' }, 'All referral sources'),
+      sources.map(s => h('option', { value: s, selected: s === f.source }, s)));
+  }
+  function addRow(P, key) {
+    const nameIn = h('input', { type: 'text', placeholder: P.namePh, 'data-addrec': key, 'aria-label': `New ${P.noun} name`, enterkeyhint: 'next' });
+    const srcIn = h('input', { type: 'text', class: 'src-in', placeholder: 'Referred by…', list: 'sourcesList', 'aria-label': 'Referral source', enterkeyhint: 'done' });
+    const commit = () => {
+      const name = nameIn.value.trim();
+      if (!name) { nameIn.focus(); return; }
+      if (P.key === 'leads') addRec(P, key, { name, source: srcIn.value.trim() });
+      else addRec(P, null, { name, source: srcIn.value.trim(), status: key });
+      save(); render();
+      const again = document.querySelector(`[data-addrec="${key}"]`); if (again) again.focus();
+    };
+    nameIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (srcIn.value.trim()) commit(); else srcIn.focus(); } });
+    srcIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); commit(); } });
+    return h('div', { class: 'add' }, h('span', { class: 'plus' }, '+'), nameIn, srcIn, h('button', { class: 'chip', onclick: commit }, 'Add'));
+  }
 
-    wrap.append(h('div', { class: 'toolbar wide' },
-      sourceSelect(),
-      h('select', { class: 'sel', 'aria-label': 'Sort leads', onchange: e => { leadSort = e.target.value; render(); } },
-        [['status', 'Sort by status'], ['name', 'Sort by name (A–Z)'], ['newest', 'Newest first']].map(([v, t]) => h('option', { value: v, selected: v === leadSort }, t))),
-      (leadFilter.status || leadFilter.source) ? h('button', { class: 'chip', onclick: () => { leadFilter.status = ''; leadFilter.source = ''; render(); } }, 'Clear filters') : null,
+  function renderPipeline(P) {
+    const q = query(), f = filters[P.key];
+    const wrap = h('div', {}, legendBar(P), h('div', { class: 'toolbar wide' },
+      sourceSelect(P),
+      h('select', { class: 'sel', 'aria-label': 'Sort', onchange: e => { sorts[P.key] = e.target.value; render(); } },
+        [['status', 'Sort by status'], ['name', 'Sort by name (A–Z)'], ['newest', 'Newest first']].map(([v, t]) => h('option', { value: v, selected: v === sorts[P.key] }, t))),
+      (f.status || f.source) ? h('button', { class: 'chip', onclick: () => { f.status = ''; f.source = ''; render(); } }, 'Clear filters') : null,
       h('div', { class: 'spacer' }),
-      h('button', { class: 'btn', onclick: () => newLead() }, '+ New lead')));
+      h('button', { class: 'btn', onclick: () => newRec(P) }, `+ New ${P.noun}`)));
 
-    const filtering = q || leadFilter.status || leadFilter.source;
+    const pass = r => r.status !== 'closed' && (!f.status || r.status === f.status) && (!f.source || r.source === f.source) && recMatches(P, r, q);
+    const filtering = q || f.status || f.source;
     const grid = h('div', { class: 'grid' });
     let shown = 0;
-    for (const line of state.leadLines) {
-      const leads = open.filter(l => l.lineId === line.id && (!leadFilter.status || l.status === leadFilter.status)
-        && (!leadFilter.source || l.source === leadFilter.source) && leadMatches(l, q)).sort(sorters[leadSort]);
-      if (filtering && !leads.length) continue;
-      shown++;
-      const card = h('section', { class: 'card' }, cardHeader(line, leads.length, 'lines'));
-      if (!leads.length) card.append(h('div', { class: 'empty' }, 'No open leads.'));
-      leads.forEach(l => card.append(leadRow(l)));
-
-      const nameIn = h('input', { type: 'text', placeholder: 'Lead name', 'data-addlead': line.id, 'aria-label': `New ${line.name} lead name`, enterkeyhint: 'next' });
-      const srcIn = h('input', { type: 'text', class: 'src-in', placeholder: 'Referred by…', list: 'sourcesList', 'aria-label': 'Referral source', enterkeyhint: 'done' });
-      const commit = () => {
-        const name = nameIn.value.trim();
-        if (!name) { nameIn.focus(); return; }
-        addLead(line.id, name, srcIn.value.trim());
-        save(); render();
-        const again = document.querySelector(`[data-addlead="${line.id}"]`); if (again) again.focus();
-      };
-      nameIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (srcIn.value.trim()) commit(); else srcIn.focus(); } });
-      srcIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); commit(); } });
-      card.append(h('div', { class: 'add' }, h('span', { class: 'plus' }, '+'), nameIn, srcIn, h('button', { class: 'chip', onclick: commit }, 'Add')));
-      grid.append(card);
+    if (P.key === 'leads') {
+      for (const line of state.leadLines) {
+        const rows = state.leads.filter(r => r.lineId === line.id && pass(r)).sort(sorters[sorts.leads]);
+        if (filtering && !rows.length) continue;
+        shown++;
+        const card = h('section', { class: 'card' }, cardHeader(line, rows.length, 'lines'));
+        if (!rows.length) card.append(h('div', { class: 'empty' }, 'No open leads.'));
+        rows.forEach(r => card.append(recRow(P, r)));
+        card.append(addRow(P, line.id));
+        grid.append(card);
+      }
+    } else {
+      // Recruits: one column per open stage, colored like the key
+      for (const s of STATUSES.filter(x => x.key !== 'closed')) {
+        if (f.status && f.status !== s.key) continue;
+        const rows = state.recruits.filter(r => r.status === s.key && pass(r)).sort(sorters[sorts.recruits]);
+        if ((q || f.source) && !rows.length) continue;
+        shown++;
+        const card = h('section', { class: 'card' }, h('div', { class: 'card-h', style: sv(s.key) },
+          h('i', { class: 'hdot' }), h('span', { class: 'nm' }, P.labels[s.key]), h('span', { class: 'ct' }, rows.length)));
+        if (!rows.length) card.append(h('div', { class: 'empty' }, s.key === 'new' ? 'Add agencies you’re starting to recruit.' : 'None right now.'));
+        rows.forEach(r => card.append(recRow(P, r)));
+        card.append(addRow(P, s.key));
+        grid.append(card);
+      }
     }
-    if (!shown) wrap.append(h('div', { class: 'bigempty' }, h('b', {}, 'No matching leads'), 'Try clearing the search or filters.'));
-    else wrap.append(grid);
+    wrap.append(shown ? grid : h('div', { class: 'bigempty' }, h('b', {}, `No matching ${P.noun}s`), 'Try clearing the search or filters.'));
     return wrap;
   }
 
-  function renderLeadFollowups() {
+  function renderPipeFollowups(P) {
     const q = query();
-    const leads = state.leads.filter(l => l.status !== 'closed' && l.followUp && leadMatches(l, q))
+    const rows = P.recs().filter(r => r.status !== 'closed' && r.followUp && recMatches(P, r, q))
       .sort((a, b) => a.followUp.localeCompare(b.followUp) || a.createdAt - b.createdAt);
-    if (!leads.length) return h('div', { class: 'bigempty' }, h('b', {}, 'No lead follow-ups scheduled'),
-      'Open any lead to log notes and set a follow-up date.');
-    return followupGroups(leads, l => leadRow(l, { showLine: true }));
+    if (!rows.length) return h('div', { class: 'bigempty' }, h('b', {}, `No ${P.noun} follow-ups scheduled`),
+      `Open any ${P.noun} to log notes and set a follow-up date.`);
+    return followupGroups(rows, r => recRow(P, r, { showGroup: true }));
   }
 
-  function renderBooks() {
-    const q = query();
-    const wrap = h('div', {});
-    if (!state.leads.length) return h('div', { class: 'bigempty' }, h('b', {}, 'No leads yet'), 'Add leads on the Pipeline tab.');
+  const monthLabel = key => { const [y, m] = key.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }); };
+  const MONTHS = Array.from({ length: 12 }, (_, m) => new Date(2000, m, 1).toLocaleDateString(undefined, { month: 'short' }));
 
-    // Referral source summary
+  function sourceTable(P) {
     const rows = new Map();
-    for (const l of state.leads) {
-      const k = l.source.trim() || '—';
-      const r = rows.get(k) || { src: k, total: 0, open: 0, closed: 0, prem: 0 };
-      r.total++;
-      if (l.status === 'closed') { r.closed++; r.prem += num(l.premium); } else r.open++;
-      rows.set(k, r);
+    for (const r of P.recs()) {
+      const k = r.source.trim() || '—';
+      const x = rows.get(k) || { src: k, total: 0, open: 0, closed: 0, prem: 0 };
+      x.total++;
+      if (r.status === 'closed') { x.closed++; if (P.key === 'leads') x.prem += policyTotal(r); } else x.open++;
+      rows.set(k, x);
     }
     const sorted = [...rows.values()].sort((a, b) => b.closed - a.closed || b.total - a.total || a.src.localeCompare(b.src));
     const hasPrem = sorted.some(r => r.prem);
-    wrap.append(h('section', { class: 'card', style: 'margin-bottom:16px;max-width:860px' },
-      h('div', { class: 'section-h' }, 'Where leads come from'),
-      h('table', { class: 'tbl' },
-        h('thead', {}, h('tr', {}, h('th', {}, 'Referral source'), h('th', { class: 'num' }, 'Leads'), h('th', { class: 'num' }, 'Open'),
-          h('th', { class: 'num' }, 'On the books'), h('th', { class: 'num' }, 'Close rate'), hasPrem ? h('th', { class: 'num' }, 'Premium') : null)),
+    return h('section', { class: 'card', style: 'max-width:860px' },
+      h('div', { class: 'section-h' }, `Where ${P.noun}s come from`),
+      h('div', { class: 'tblwrap' }, h('table', { class: 'tbl' },
+        h('thead', {}, h('tr', {}, h('th', {}, 'Referral source'), h('th', { class: 'num' }, P.key === 'leads' ? 'Leads' : 'Recruits'),
+          h('th', { class: 'num' }, 'Open'), h('th', { class: 'num' }, P.closedTab), h('th', { class: 'num' }, 'Close rate'),
+          hasPrem ? h('th', { class: 'num' }, 'Premium written') : null)),
         h('tbody', {}, sorted.map(r => h('tr', {},
           h('td', {}, r.src === '—' ? h('span', { style: 'color:var(--faint)' }, 'No source entered') : r.src),
           h('td', { class: 'num' }, r.total), h('td', { class: 'num' }, r.open), h('td', { class: 'num' }, r.closed),
           h('td', { class: 'num' }, Math.round(r.closed / r.total * 100) + '%'),
           hasPrem ? h('td', { class: 'num' }, r.prem ? money(r.prem) : '–') : null))))));
+  }
 
-    wrap.append(h('div', { class: 'toolbar' }, sourceSelect(), h('div', { class: 'spacer' }),
-      h('span', { class: 'hint' }, 'Change a lead’s color to move it back to the pipeline.')));
+  function renderBooks(P) {
+    const q = query(), f = filters[P.key];
+    if (!P.recs().length) return h('div', { class: 'bigempty' }, h('b', {}, `No ${P.noun}s yet`), 'Add them on the Pipeline tab.');
+    const wrap = h('div', {});
+    wrap.append(h('div', { class: 'toolbar' }, sourceSelect(P), h('div', { class: 'spacer' }),
+      h('span', { class: 'hint' }, 'Change a color to move it back to the pipeline.')));
+    const closed = P.recs().filter(r => r.status === 'closed' && (!f.source || r.source === f.source) && recMatches(P, r, q));
+    const stack = h('div', { class: 'stack', style: 'margin-bottom:16px' });
 
-    const closed = state.leads.filter(l => l.status === 'closed' && (!leadFilter.source || l.source === leadFilter.source) && leadMatches(l, q))
-      .sort((a, b) => b.statusAt - a.statusAt);
-    if (!closed.length) {
-      wrap.append(h('div', { class: 'bigempty' }, h('b', {}, q || leadFilter.source ? 'No matches' : 'Nothing on the books yet'),
-        q || leadFilter.source ? 'No closed leads match.' : 'Set a lead to turquoise (Closed — on the books) and it lands here.'));
-      return wrap;
+    if (P.key === 'leads') {
+      const missing = closed.filter(l => !l.policies.length || l.policies.some(p => !p.number || !p.written));
+      if (missing.length) {
+        const card = h('section', { class: 'card' }, h('div', { class: 'section-h today' }, 'Needs policy info', h('span', { class: 'ct badge' }, missing.length)));
+        missing.forEach(l => card.append(recRow(P, l, { showGroup: true })));
+        stack.append(card);
+      }
+      const rows = closed.flatMap(l => l.policies.filter(p => p.written).map(p => ({ l, p })))
+        .sort((a, b) => b.p.written.localeCompare(a.p.written) || a.l.name.localeCompare(b.l.name));
+      const byMonth = new Map();
+      rows.forEach(x => { const k = x.p.written.slice(0, 7); if (!byMonth.has(k)) byMonth.set(k, []); byMonth.get(k).push(x); });
+      for (const [k, list] of byMonth) {
+        const total = list.reduce((s, x) => s + num(x.p.premium), 0);
+        stack.append(h('section', { class: 'card', id: 'm-' + k },
+          h('div', { class: 'section-h' }, monthLabel(k), h('span', { class: 'ct badge' }, `${list.length} polic${list.length === 1 ? 'y' : 'ies'}`),
+            h('span', { class: 'tot' }, money(total))),
+          h('div', { class: 'tblwrap' }, h('table', { class: 'tbl' },
+            h('thead', {}, h('tr', {}, ['Insured', 'Type', 'Policy #', 'Product', 'Written', 'Source'].map(t => h('th', {}, t)), h('th', { class: 'num' }, 'Premium'))),
+            h('tbody', {}, list.map(({ l, p }) => {
+              const line = lineOf(l);
+              const tr = h('tr', { class: 'click', tabindex: '0', title: 'Open', onclick: () => openRecDrawer(P, l.id, { focus: 'policy' }),
+                onkeydown: e => { if (e.key === 'Enter') openRecDrawer(P, l.id); } },
+                h('td', { style: sv('closed') }, h('span', { class: 'rowdot' }), l.name || '(no name)'),
+                h('td', {}, line ? line.name : ''), h('td', {}, p.number || h('span', { class: 'missing' }, 'missing')),
+                h('td', {}, p.product), h('td', { class: 'nowrap' }, fmtDate(p.written)), h('td', {}, l.source),
+                h('td', { class: 'num' }, p.premium ? money(num(p.premium)) : '–'));
+              return tr;
+            })),
+            h('tfoot', {}, h('tr', {}, h('td', { colspan: 6 }, 'Total written'), h('td', { class: 'num' }, money(total))))))));
+      }
+      if (!rows.length && !missing.length) stack.append(h('div', { class: 'bigempty' }, h('b', {}, q || f.source ? 'No matches' : 'Nothing on the books yet'),
+        q || f.source ? 'No closed leads match.' : 'Set a lead to turquoise (Closed — on the books), then add its policy number, date written and premium.'));
+    } else {
+      const byMonth = new Map();
+      closed.slice().sort((a, b) => (b.signedDate || ymd(new Date(b.statusAt))).localeCompare(a.signedDate || ymd(new Date(a.statusAt))))
+        .forEach(r => { const k = (r.signedDate || ymd(new Date(r.statusAt))).slice(0, 7); if (!byMonth.has(k)) byMonth.set(k, []); byMonth.get(k).push(r); });
+      for (const [k, list] of byMonth) {
+        const card = h('section', { class: 'card' }, h('div', { class: 'section-h' }, monthLabel(k), h('span', { class: 'ct badge' }, `${list.length} brought on`)));
+        list.forEach(r => card.append(recRow(P, r)));
+        stack.append(card);
+      }
+      if (!closed.length) stack.append(h('div', { class: 'bigempty' }, h('b', {}, q || f.source ? 'No matches' : 'No agencies brought on yet'),
+        q || f.source ? 'No signed recruits match.' : 'Set a recruit to turquoise (Brought on — signed) and it lands here by the month they signed.'));
     }
-    const stack = h('div', { class: 'stack' });
-    const monthKey = t => new Date(t).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
-    const byMonth = new Map();
-    closed.forEach(l => { const k = monthKey(l.statusAt); if (!byMonth.has(k)) byMonth.set(k, []); byMonth.get(k).push(l); });
-    for (const [m, list] of byMonth) {
-      const prem = list.reduce((s, l) => s + num(l.premium), 0);
-      const card = h('section', { class: 'card' }, h('div', { class: 'section-h' }, m, h('span', { class: 'ct badge' }, list.length),
-        prem ? h('span', { class: 'tot' }, money(prem)) : null));
-      list.forEach(l => card.append(leadRow(l, { showLine: true })));
-      stack.append(card);
-    }
-    wrap.append(stack);
+    wrap.append(stack, sourceTable(P));
+    return wrap;
+  }
+
+  // 12-month premium summary
+  function renderPremium() {
+    const P = PIPES.leads;
+    const pols = state.leads.filter(l => l.status === 'closed').flatMap(l => l.policies.filter(p => p.written).map(p => ({ l, p })));
+    const thisYear = new Date().getFullYear();
+    const years = [...new Set([thisYear, ...pols.map(x => +x.p.written.slice(0, 4))])].sort((a, b) => b - a);
+    if (!years.includes(premiumYear)) premiumYear = years[0];
+    const yearOf = x => +x.p.written.slice(0, 4), monthOf = x => +x.p.written.slice(5, 7) - 1;
+    const inYear = pols.filter(x => yearOf(x) === premiumYear);
+    const months = MONTHS.map((label, m) => {
+      const list = inYear.filter(x => monthOf(x) === m);
+      const byLine = Object.fromEntries(state.leadLines.map(c => [c.id, 0]));
+      list.forEach(x => { byLine[x.l.lineId] = (byLine[x.l.lineId] || 0) + num(x.p.premium); });
+      return { m, label, list, total: list.reduce((s, x) => s + num(x.p.premium), 0), byLine };
+    });
+    const yearTotal = months.reduce((s, x) => s + x.total, 0);
+    const isCur = premiumYear === thisYear, nowM = new Date().getMonth();
+    const elapsed = isCur ? nowM + 1 : 12;
+    const avg = yearTotal / elapsed;
+    const best = months.reduce((b, x) => (x.total > b.total ? x : b), months[0]);
+    const prevSamePeriod = pols.filter(x => yearOf(x) === premiumYear - 1 && monthOf(x) < elapsed).reduce((s, x) => s + num(x.p.premium), 0);
+
+    const wrap = h('div', { class: 'premium' });
+    wrap.append(h('div', { class: 'toolbar wide' },
+      h('h2', { class: 'ph' }, 'Premium written'),
+      h('select', { class: 'sel', 'aria-label': 'Year', onchange: e => { premiumYear = +e.target.value; render(); } },
+        years.map(y => h('option', { value: y, selected: y === premiumYear }, y))),
+      h('div', { class: 'spacer' }),
+      h('span', { class: 'hint' }, 'Counted by the date each policy was written.')));
+
+    const tile = (label, value, sub) => h('div', { class: 'kpi' }, h('div', { class: 'kl' }, label), h('div', { class: 'kv' }, value), sub ? h('div', { class: 'ks' }, sub) : null);
+    wrap.append(h('div', { class: 'kpis' },
+      tile(isCur ? 'Written year to date' : `Written in ${premiumYear}`, money(yearTotal),
+        prevSamePeriod ? `${yearTotal >= prevSamePeriod ? '▲' : '▼'} ${money(Math.abs(yearTotal - prevSamePeriod))} vs. same point in ${premiumYear - 1}` : null),
+      tile('Policies written', inYear.length),
+      tile('Monthly average', money(avg), isCur ? `over ${elapsed} month${elapsed > 1 ? 's' : ''}` : null),
+      tile('Best month', best.total ? best.label : '–', best.total ? money(best.total) : null)));
+
+    // Column chart: one series, monthly average as a dashed reference line, hover/tap for details.
+    const max = Math.max(...months.map(x => x.total), 1);
+    const tip = h('div', { class: 'tip', hidden: true });
+    const plot = h('div', { class: 'bars-plot' });
+    if (yearTotal) plot.append(h('div', { class: 'avgline', style: `bottom:calc((100% - 22px) * ${avg / max})` }, h('span', {}, `Avg ${money(avg)}`)));
+    months.forEach(x => {
+      const future = isCur && x.m > nowM;
+      const col = h('div', { class: 'bcol' + (future ? ' future' : ''), tabindex: '0',
+        'aria-label': `${x.label}: ${money(x.total)}, ${x.list.length} policies` },
+        x === best && x.total ? h('span', { class: 'blabel' }, money(x.total)) : null,
+        h('div', { class: 'bar', style: `height:${(x.total / max) * 100}%` }));
+      const show = () => {
+        tip.hidden = false;
+        tip.replaceChildren(h('b', {}, `${new Date(premiumYear, x.m, 1).toLocaleDateString(undefined, { month: 'long' })} ${premiumYear}`),
+          h('div', {}, money(x.total)), h('div', { class: 'ks' }, `${x.list.length} polic${x.list.length === 1 ? 'y' : 'ies'}`));
+        const pr = plot.getBoundingClientRect(), cr = col.getBoundingClientRect();
+        tip.style.left = Math.min(Math.max(cr.left - pr.left + cr.width / 2, 60), pr.width - 60) + 'px';
+      };
+      col.addEventListener('mouseenter', show); col.addEventListener('focus', show); col.addEventListener('click', show);
+      col.addEventListener('mouseleave', () => { tip.hidden = true; }); col.addEventListener('blur', () => { tip.hidden = true; });
+      plot.append(col);
+    });
+    plot.append(tip);
+    wrap.append(h('section', { class: 'card chartcard' },
+      h('div', { class: 'section-h' }, `Premium by month · ${premiumYear}`),
+      h('div', { class: 'bars', role: 'img', 'aria-label': `Premium written by month in ${premiumYear}; see the table below for values` },
+        plot, h('div', { class: 'bars-x' }, months.map(x => h('span', { class: isCur && x.m > nowM ? 'future' : '' }, x.label))))));
+
+    // Table view — the master list of all 12 months
+    const lines = state.leadLines;
+    const goMonth = m => {
+      const key = `${premiumYear}-${pad(m + 1)}`;
+      state.leadView = 'books'; save(); render();
+      const el = document.getElementById('m-' + key); if (el) el.scrollIntoView({ block: 'start' });
+    };
+    wrap.append(h('section', { class: 'card' },
+      h('div', { class: 'section-h' }, `All 12 months · ${premiumYear}`),
+      h('div', { class: 'tblwrap' }, h('table', { class: 'tbl' },
+        h('thead', {}, h('tr', {}, h('th', {}, 'Month'), lines.map(c => h('th', { class: 'num' }, c.name)),
+          h('th', { class: 'num' }, 'Total'), h('th', { class: 'num' }, 'Policies'))),
+        h('tbody', {}, months.map(x => h('tr', {
+          class: (x.list.length ? 'click' : '') + (isCur && x.m > nowM ? ' future' : ''), tabindex: x.list.length ? '0' : null,
+          title: x.list.length ? 'See this month’s policies' : null,
+          onclick: x.list.length ? () => goMonth(x.m) : null, onkeydown: x.list.length ? e => { if (e.key === 'Enter') goMonth(x.m); } : null },
+          h('td', {}, new Date(premiumYear, x.m, 1).toLocaleDateString(undefined, { month: 'long' })),
+          lines.map(c => h('td', { class: 'num' }, x.byLine[c.id] ? money(x.byLine[c.id]) : '–')),
+          h('td', { class: 'num strong' }, x.total ? money(x.total) : '–'),
+          h('td', { class: 'num' }, x.list.length || '–')))),
+        h('tfoot', {}, h('tr', {}, h('td', {}, `${premiumYear} total`),
+          lines.map(c => h('td', { class: 'num' }, money(months.reduce((s, x) => s + (x.byLine[c.id] || 0), 0)))),
+          h('td', { class: 'num' }, money(yearTotal)), h('td', { class: 'num' }, inYear.length)))))));
+    if (!pols.length) wrap.append(h('p', { class: 'hint', style: 'margin-top:14px' },
+      'Premium appears here once a closed lead has a policy with a date written and a premium.'));
     return wrap;
   }
 
   // ---------- status popover ----------
-  function statusPop(anchor, l) {
+  function statusPop(anchor, P, r) {
     const p = $('#pop');
-    if (!p.hidden && p._for === l.id) { hidePop(); return; }
+    if (!p.hidden && p._for === r.id) { hidePop(); return; }
     p.replaceChildren(...STATUSES.map(s => h('button', {
-      class: s.key === l.status ? 'on' : '', style: sv(s.key),
-      onclick: e => { e.stopPropagation(); hidePop(); setLeadStatus(l, s.key); },
-    }, h('i'), s.label)));
-    p.hidden = false; p._for = l.id;
-    const r = anchor.getBoundingClientRect();
+      class: s.key === r.status ? 'on' : '', style: sv(s.key),
+      onclick: e => { e.stopPropagation(); hidePop(); setStatus(P, r, s.key); },
+    }, h('i'), P.labels[s.key])));
+    p.hidden = false; p._for = r.id;
+    const rect = anchor.getBoundingClientRect();
     const maxLeft = window.scrollX + document.documentElement.clientWidth - p.offsetWidth - 8;
-    p.style.left = Math.max(8, Math.min(r.left + window.scrollX, maxLeft)) + 'px';
-    p.style.top = (r.bottom + window.scrollY + 6) + 'px';
+    p.style.left = Math.max(8, Math.min(rect.left + window.scrollX, maxLeft)) + 'px';
+    p.style.top = (rect.bottom + window.scrollY + 6) + 'px';
   }
   function hidePop() { const p = $('#pop'); p.hidden = true; p._for = null; }
 
@@ -1100,61 +1357,107 @@
     requestAnimationFrame(() => autosize(title));
   }
 
-  function newLead() {
-    const lineId = (state.leadLines[0] || {}).id; if (!lineId) return;
-    const l = addLead(lineId, '', leadFilter.source || '');
-    openLeadDrawer(l.id, { isNew: true });
+  function newRec(P) {
+    const r = addRec(P, P.key === 'leads' ? (state.leadLines[0] || {}).id : null, { source: filters[P.key].source || '' });
+    openRecDrawer(P, r.id, { isNew: true });
   }
 
-  function openLeadDrawer(id, { isNew = false } = {}) {
-    const l = leadById(id); if (!l) return;
+  function openRecDrawer(P, id, { isNew = false, focus = '' } = {}) {
+    const r = recById(P, id); if (!r) return;
     hidePop();
-    const name = h('textarea', { class: 'dr-title', rows: 1, placeholder: 'Lead name', 'aria-label': 'Lead name' });
-    name.value = l.name;
-    name.addEventListener('input', () => { autosize(name); const v = name.value.replace(/\s+/g, ' ').trim(); if (v) { l.name = v; save(); } });
-    name.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); src.focus(); } });
+    const isLead = P.key === 'leads';
 
+    const name = h('textarea', { class: 'dr-title', rows: 1, placeholder: P.namePh, 'aria-label': P.namePh });
+    name.value = r.name;
+    name.addEventListener('input', () => { autosize(name); const v = name.value.replace(/\s+/g, ' ').trim(); if (v) { r.name = v; save(); } });
     const input = (key, ph, extra = {}) => {
-      const el = h('input', { value: l[key], placeholder: ph, ...extra });
-      el.addEventListener('input', () => { l[key] = el.value; save(); });
+      const el = h('input', { value: r[key], placeholder: ph, ...extra });
+      el.addEventListener('input', () => { r[key] = el.value; save(); });
       return el;
     };
+    const field = (label, el) => h('label', { class: 'field' }, h('span', {}, label), el);
     const src = input('source', 'Who referred them / where from', { list: 'sourcesList' });
-    const fields = h('div', { class: 'fgrid' },
-      h('label', { class: 'field' }, h('span', {}, 'Lead type'),
-        h('select', { class: 'catsel', style: 'width:100%;padding:8px 10px', onchange: e => { l.lineId = e.target.value; save(); } },
-          state.leadLines.map(c => h('option', { value: c.id, selected: c.id === l.lineId }, `${c.icon} ${c.name}`)))),
-      h('label', { class: 'field' }, h('span', {}, 'Referral source'), src),
-      h('label', { class: 'field' }, h('span', {}, 'Phone / email'), input('detail', '(555) 555-5555', { inputmode: 'text' })),
-      h('label', { class: 'field' }, h('span', {}, 'Product / coverage'), input('product', 'e.g. 20-yr term, auto + home, BOP')),
-      h('label', { class: 'field' }, h('span', {}, 'Premium'), input('premium', '$', { inputmode: 'decimal' })),
-      h('label', { class: 'field' }, h('span', {}, 'Added'), h('input', { value: fmtStamp(l.createdAt), disabled: true, style: 'color:var(--muted)' })));
+    const added = h('input', { value: fmtStamp(r.createdAt), disabled: true, style: 'color:var(--muted)' });
+    let fields, first;
+    if (isLead) {
+      first = src;
+      fields = h('div', { class: 'fgrid' },
+        field('Lead type', h('select', { class: 'catsel', style: 'width:100%;padding:8px 10px', onchange: e => { r.lineId = e.target.value; save(); } },
+          state.leadLines.map(c => h('option', { value: c.id, selected: c.id === r.lineId }, `${c.icon} ${c.name}`)))),
+        field('Referral source', src),
+        field('Phone / email', input('detail', '(555) 555-5555')),
+        field('Product / coverage', input('product', 'e.g. 20-yr term, auto + home, BOP')),
+        field('Premium (quoted)', input('premium', '$', { inputmode: 'decimal' })),
+        field('Added', added));
+    } else {
+      first = input('contact', 'Agency principal / main contact');
+      fields = h('div', { class: 'fgrid' },
+        field('Principal / contact', first),
+        field('Phone / email', input('detail', '(555) 555-5555')),
+        field('Location', input('location', 'City, State')),
+        field('Lines they write', input('lines', 'e.g. P&C, Life, Commercial')),
+        field('Referral source', src),
+        field('Added', added));
+    }
+    name.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); first.focus(); } });
 
-    const seg = h('div', { class: 'sseg' });
-    const hist = h('div', { class: 'hist' });
-    const drawStatus = () => {
-      seg.replaceChildren(...STATUSES.map(s => h('button', {
-        class: s.key === l.status ? 'on' : '', style: sv(s.key), title: s.label,
-        onclick: () => { setLeadStatus(l, s.key, { quiet: true }); drawStatus(); },
-      }, h('i'), s.short)));
-      hist.replaceChildren(...[...l.history].reverse().map(x => h('div', { style: sv(x.status) }, h('i'), ST[x.status].short, h('span', { style: 'color:var(--faint)' }, '· ' + fmtStamp(x.at)))));
-    };
-    drawStatus();
+    const notes = notesSection(r, isLead ? 'What happened? Quote details, next step…' : 'Conversation notes, contracting steps, next step…');
+    const reopen = () => { notes.flush(); openRecDrawer(P, r.id, { isNew, focus: r.status === 'closed' ? (isLead ? 'policy' : 'code') : '' }); };
+    const seg = h('div', { class: 'sseg' }, STATUSES.map(s => h('button', {
+      class: s.key === r.status ? 'on' : '', style: sv(s.key), title: P.labels[s.key],
+      onclick: () => { if (s.key === r.status) return; setStatus(P, r, s.key, { quiet: true }); reopen(); },
+    }, h('i'), P.shorts[s.key])));
+    const hist = h('div', { class: 'hist' }, [...r.history].reverse().map(x =>
+      h('div', { style: sv(x.status) }, h('i'), P.shorts[x.status], h('span', { style: 'color:var(--faint)' }, '· ' + fmtStamp(x.at)))));
 
-    const notes = notesSection(l, 'What happened? Quote details, next step…');
+    // Closed: policy details (leads) or signing details (recruits)
+    const closedNodes = [];
+    if (r.status === 'closed' && isLead) {
+      const pols = h('div', { class: 'pols' });
+      const drawPols = () => {
+        pols.replaceChildren(...r.policies.map((p, i) => {
+          const inp = (k, attrs = {}) => { const el = h('input', { value: p[k], ...attrs }); el.addEventListener('input', () => { p[k] = el.value; save(); }); return el; };
+          return h('div', { class: 'pol' },
+            field('Policy #', inp('number', { placeholder: 'Policy number', 'data-pol': i, autocapitalize: 'characters' })),
+            field('Date written', inp('written', { type: 'date' })),
+            field('Premium', inp('premium', { placeholder: '$', inputmode: 'decimal' })),
+            field('Product', inp('product', { placeholder: 'e.g. Auto, Home, Term life' })),
+            h('button', { class: 'ghostbtn del pol-x', onclick: () => {
+              if ((p.number || p.premium) && !confirm(`Remove policy ${p.number || ''}?`)) return;
+              r.policies = r.policies.filter(x => x !== p); save(); drawPols();
+            } }, 'Remove policy'));
+        }), h('button', { class: 'chip', onclick: () => {
+          r.policies.push({ id: uid(), number: '', written: ymd(), premium: '', product: '' }); save(); drawPols();
+          const ins = pols.querySelectorAll('[data-pol]'); ins[ins.length - 1].focus();
+        } }, '+ Add another policy'));
+      };
+      drawPols();
+      closedNodes.push(h('div', { class: 'lbl' }, 'Policies written'),
+        h('p', { class: 'sync-help', style: 'margin:0 0 8px' }, 'Premium counts toward the month each policy was written.'), pols);
+    } else if (r.status === 'closed') {
+      closedNodes.push(h('div', { class: 'lbl' }, 'Brought on'), h('div', { class: 'fgrid' },
+        field('Date signed', input('signedDate', '', { type: 'date' })),
+        field('Agency code', input('agencyCode', 'Code / producer #', { 'data-code': '1' }))));
+    }
+
     const body = h('div', { class: 'dr-body' }, name, fields,
-      h('div', { class: 'lbl' }, 'Status'), seg,
-      ...followUpSection(l), ...notes.nodes,
+      h('div', { class: 'lbl' }, 'Status'), seg, ...closedNodes,
+      ...(r.status === 'closed' ? [] : followUpSection(r)), ...notes.nodes,
       h('div', { class: 'lbl' }, 'Status history'), hist);
     const foot = h('div', { class: 'dr-f' },
-      isNew ? h('button', { class: 'btn ok', onclick: () => closeDrawer() }, 'Save lead') : null,
+      isNew ? h('button', { class: 'btn ok', onclick: () => closeDrawer() }, `Save ${P.noun}`) : null,
       h('div', { class: 'spacer' }),
-      h('button', { class: 'btn danger', onclick: () => { closeDrawer(false); removeLead(l.id); } }, isNew ? 'Cancel' : 'Delete'));
-    showDrawer([drawerHeader(h('span', { class: 'mh' }, isNew ? 'New lead' : 'Lead')), body, foot], {
-      kind: 'lead', id,
-      onClose: () => { notes.flush(); if (!l.name.trim()) { state.leads = state.leads.filter(x => x !== l); save(); } },
+      h('button', { class: 'btn danger', onclick: () => { closeDrawer(false); removeRec(P, r.id); } }, isNew ? 'Cancel' : 'Delete'));
+    showDrawer([drawerHeader(h('span', { class: 'mh' }, isNew ? `New ${P.noun}` : P.Noun)), body, foot], {
+      kind: P.key, id,
+      onClose: () => { notes.flush(); if (!r.name.trim()) { P.setRecs(P.recs().filter(x => x !== r)); save(); } },
     });
-    requestAnimationFrame(() => { autosize(name); if (isNew) name.focus(); });
+    requestAnimationFrame(() => {
+      autosize(name);
+      if (isNew) name.focus();
+      else if (focus === 'policy') { const el = [...$('#drawer').querySelectorAll('[data-pol]')].find(x => !x.value); if (el) el.focus(); }
+      else if (focus === 'code') { const el = $('#drawer').querySelector('[data-code]'); if (el && !el.value) el.focus(); }
+    });
   }
 
   // ---------- list editor (to-do categories / lead types) ----------
@@ -1239,8 +1542,8 @@
         const data = JSON.parse(r.result);
         const okTodo = Array.isArray(data.categories) && Array.isArray(data.items);
         if (!okTodo && !Array.isArray(data.leads)) throw new Error('bad');
-        const ni = (data.items || []).length, nl = (data.leads || []).length;
-        if (!confirm(`Replace everything with this backup (${ni} to-do item${ni === 1 ? '' : 's'}, ${nl} lead${nl === 1 ? '' : 's'})?`)) return;
+        const ni = (data.items || []).length, nl = (data.leads || []).length, nr = (data.recruits || []).length;
+        if (!confirm(`Replace everything with this backup (${ni} to-do item${ni === 1 ? '' : 's'}, ${nl} lead${nl === 1 ? '' : 's'}, ${nr} recruit${nr === 1 ? '' : 's'})?`)) return;
         state = normalize(data); save(); render(); toast('Backup imported');
       } catch { alert('That file isn’t a valid backup from this app.'); }
     };
@@ -1452,7 +1755,8 @@
     const s = e.target.closest('[data-section]');
     if (s) { state.section = s.dataset.section; save(); render(); window.scrollTo({ top: 0 }); return; }
     const b = e.target.closest('.tab'); if (!b) return;
-    if (state.section === 'leads') state.leadView = b.dataset.view; else state.view = b.dataset.view;
+    const P = PIPES[state.section];
+    if (P) state[P.viewKey] = b.dataset.view; else state.view = b.dataset.view;
     save(); render(); window.scrollTo({ top: 0 });
   });
   $('#search').addEventListener('input', render);
