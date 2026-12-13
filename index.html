@@ -274,7 +274,8 @@
   .lock{position:fixed;inset:0;z-index:100;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:20px}
   .lock[hidden]{display:none}
   .lock-box{text-align:center;width:100%;max-width:300px}
-  .lock-ic{font-size:30px;margin-bottom:6px}
+  .lock-ic{width:40px;height:40px;margin:0 auto 8px;color:var(--ink)}
+  .lock-ic svg{width:100%;height:100%;display:block}
   .lock-t{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-size:22px;font-weight:600}
   .lock-sub{color:var(--muted);font-size:14px;min-height:20px;margin-top:4px}
   .lock-sub.err{color:var(--warn)}
@@ -316,7 +317,7 @@
 <body class="locked">
 <div class="lock" id="lock" hidden>
   <div class="lock-box">
-    <div class="lock-ic">🔒</div>
+    <div class="lock-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.2 10.5V7.6a3.8 3.8 0 0 1 7.6 0v2.9"/><path d="M12 14.4v2.4"/></svg></div>
     <div class="lock-t">Enter passcode</div>
     <div class="lock-sub" id="lockSub"></div>
     <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
@@ -339,7 +340,7 @@
       <div class="menu-wrap">
         <button class="iconbtn" id="menuBtn" aria-label="More options">⋯</button>
         <div class="menu" id="menu">
-          <button data-act="lock">🔒 Lock now</button>
+          <button data-act="lock"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.2 10.5V7.6a3.8 3.8 0 0 1 7.6 0v2.9"/><path d="M12 14.4v2.4"/></svg></span> Lock now</button>
           <button data-act="sync">☁︎ Sync across devices…</button>
           <hr>
           <button data-act="cats">Edit to-do categories</button>
