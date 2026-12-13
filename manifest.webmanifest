@@ -1,6 +1,6 @@
 {
   "name": "Ultimate To-Do List",
-  "short_name": "Priorities",
+  "short_name": "TUTDL",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Priorities">
+<meta name="apple-mobile-web-app-title" content="TUTDL">
 <meta name="theme-color" content="#f5f3ee">
 <title>Ultimate To-Do List</title>
 <link rel="icon" href="favicon.ico" sizes="48x48">
@@ -564,7 +564,7 @@
 
   function fresh() {
     return {
-      title: 'Top Priorities', titleAt: 0,
+      title: 'TUTDL', titleAt: 0,
       section: 'todo', view: 'active', leadView: 'pipeline', recruitView: 'pipeline',
       categories: DEFAULT_CATS.map(([id, icon, name], pos) => ({ id, icon, name, pos, updatedAt: 0 })),
       items: [],
@@ -582,7 +582,7 @@
   function normalize(s) {
     const out = fresh();
     if (!s || typeof s !== 'object') return out;
-    if (typeof s.title === 'string' && s.title.trim()) out.title = s.title;
+    if (typeof s.title === 'string' && s.title.trim() && s.title !== 'Top Priorities') out.title = s.title;  // the old untouched default becomes TUTDL
     out.titleAt = Number(s.titleAt) || 0;
     if (s.deleted && typeof s.deleted === 'object') {
       out.deleted = {};
