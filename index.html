@@ -7,6 +7,8 @@
 <meta name="apple-mobile-web-app-title" content="Priorities">
 <meta name="theme-color" content="#f5f3ee">
 <title>Ultimate To-Do List</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect x='2' y='2' width='176' height='176' rx='40' fill='%23f5f3ee' stroke='%23d9d4c9' stroke-width='4'/%3E%3Cg fill='none' stroke='%231f1e1b' stroke-width='16' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M76 52H50a6 6 0 0 0-6 6v26a6 6 0 0 0 6 6h26a6 6 0 0 0 6-6V72'/%3E%3Cpath d='M52 68l12 12 28-32'/%3E%3Cpath d='M104 71h34'/%3E%3Crect x='44' y='104' width='38' height='38' rx='6'/%3E%3Cpath d='M104 123h26'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
 <style>
   :root{
     --paper:#f5f3ee; --card:#fffefb; --ink:#1f1e1b; --muted:#77736b; --faint:#b3ada1;
@@ -72,7 +74,24 @@
   /* Cards */
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
   .card-h{display:flex;align-items:center;gap:8px;padding:12px 12px 10px 14px;border-bottom:1px solid var(--line)}
-  .card-h .ic{font-size:18px;min-width:24px;text-align:center}
+  .card-h .ic{border:0;background:transparent;color:var(--ink);font-size:18px;width:30px;height:30px;margin:-3px 0;padding:0;border-radius:8px;
+    display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .card-h .ic:hover{background:rgba(0,0,0,.05)}
+  .card-h .ic .ico{width:22px;height:22px}
+
+  /* Icons (fineliner line drawings, take the text color) */
+  .ico{display:inline-flex;width:1.25em;height:1.25em;flex:none;vertical-align:-.28em}
+  .ico svg{width:100%;height:100%;display:block;overflow:visible}
+  .ico.txt{width:auto;height:auto;vertical-align:baseline}
+  .badge .ico{width:13px;height:13px;vertical-align:-2px;margin-right:4px}
+  .badge .ico.txt{width:auto;height:auto}
+  .icongrid{display:grid;grid-template-columns:repeat(auto-fill,40px);gap:4px}
+  .pop .icongrid{grid-template-columns:repeat(6,40px)}
+  .pop .icongrid button,.icongrid button{display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;
+    border:0;border-radius:8px;background:transparent;color:var(--ink)}
+  .icongrid button:hover{background:var(--paper)}
+  .pop .icongrid button.on,.icongrid button.on{background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--ink);font-weight:inherit}
+  .icongrid .ico{width:22px;height:22px}
   .card-h .nm{font-weight:650;font-size:16px;padding:0 3px}
   .card-h .ct{color:var(--muted);font-size:13px;background:var(--paper);border-radius:999px;padding:0 8px;line-height:20px}
   .section-h{font-weight:650;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
@@ -217,7 +236,11 @@
   .catrow{display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line-soft)}
   .catrow input{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;outline:none;min-width:0}
   .catrow input:focus{border-color:var(--accent)}
-  .catrow .icon-in{width:52px;text-align:center}
+  .catrow .icon-btn{width:42px;height:34px;flex:none;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);
+    display:flex;align-items:center;justify-content:center;padding:0}
+  .catrow .icon-btn:hover,.catrow .icon-btn.on{border-color:var(--ink)}
+  .catrow .icon-btn .ico{width:22px;height:22px}
+  .catpick{padding:8px 0 10px;border-bottom:1px solid var(--line-soft)}
   .catrow .name-in{flex:1}
   .catrow .ct{color:var(--muted);font-size:12px;white-space:nowrap;width:56px;text-align:right}
 
@@ -350,10 +373,47 @@
   const KEY = 'ultimate-todo-list:v1';
   // Fixed ids so every device starts with the same categories (keeps sync from duplicating them)
   const DEFAULT_CATS = [
-    ['cat-call', '📞', 'Call'], ['cat-quote', '💲', 'Quote'], ['cat-email', '✉️', 'Email'],
-    ['cat-text', '💬', 'Text'], ['cat-accounts', '✍️', 'Accounts to Write'], ['cat-followup', '📌', 'Follow-up Notes'],
+    ['cat-call', 'call', 'Call'], ['cat-quote', 'quote', 'Quote'], ['cat-email', 'email', 'Email'],
+    ['cat-text', 'text', 'Text'], ['cat-accounts', 'write', 'Accounts to Write'], ['cat-followup', 'pin', 'Follow-up Notes'],
   ];
-  const DEFAULT_LINES = [['line-life', '🛡️', 'Life & Annuity'], ['line-personal', '🏠', 'Personal Lines'], ['line-commercial', '🏢', 'Commercial']];
+  const DEFAULT_LINES = [['line-life', 'life', 'Life & Annuity'], ['line-personal', 'home', 'Personal Lines'], ['line-commercial', 'building', 'Commercial']];
+
+  // ---------- icons ----------
+  // Fineliner-style line drawings on a 24×24 grid (drawn with the wrapper below: 1.5 stroke, round caps, currentColor).
+  // Category/lead-type `icon` fields store one of these keys; anything else renders as plain text.
+  const ICONS = {
+    call: '<path d="M4.8 3.5h2.4c.6 0 1.1.4 1.2 1l.7 3.1c.1.5-.1 1-.5 1.3l-1.5 1.1c1.2 2.5 3.3 4.6 5.8 5.8l1.1-1.5c.3-.4.8-.6 1.3-.5l3.1.7c.6.1 1 .6 1 1.2v2.4c0 .8-.7 1.5-1.5 1.5C9.8 19.6 3.3 13.1 3.3 5c0-.8.7-1.5 1.5-1.5z"/><path d="M14.6 3.9c3 .3 5.3 2.6 5.6 5.6"/><path d="M14.4 7.2c1.2.3 2.1 1.2 2.4 2.4"/>',
+    quote: '<path d="M3.6 11.9V5c0-.8.6-1.4 1.4-1.4h6.9l8.6 8.6c.6.6.6 1.4 0 2l-6.9 6.9c-.6.6-1.4.6-2 0z"/><circle cx="8" cy="8" r="1.4"/>',
+    email: '<rect x="3.2" y="5.3" width="17.6" height="13.4" rx="2"/><path d="M3.8 6.8l7.3 5.6c.6.4 1.3.4 1.8 0l7.3-5.6"/>',
+    text: '<path d="M20 12.1c0 3.8-3.6 6.9-8 6.9-1.1 0-2.2-.2-3.2-.5l-4.3 1.3 1.2-3.4C4.6 15.2 4 13.7 4 12.1c0-3.8 3.6-6.9 8-6.9s8 3.1 8 6.9z"/><path d="M8.6 12.1h.01M12 12.1h.01M15.4 12.1h.01" stroke-width="2"/>',
+    write: '<path d="M15.3 4.3l4.2 4.2-9.8 9.8-5.1.9.9-5.1z"/><path d="M13.3 6.3l4.2 4.2"/><path d="M13.2 20.2c1-.9 1.9-.9 2.7 0s1.8.9 3.1-.2"/>',
+    pin: '<path d="M8.8 3.5h6.4"/><path d="M10 3.5v4.9c0 .6-.3 1.2-.7 1.6l-1.6 1.6c-.4.4-.7 1-.7 1.6v.4h10v-.4c0-.6-.3-1.2-.7-1.6L14.7 10c-.4-.4-.7-1-.7-1.6V3.5"/><path d="M12 13.6v6.9"/>',
+    life: '<path d="M12 3.3l7 2.6v5.3c0 4.6-3 7.9-7 9.5-4-1.6-7-4.9-7-9.5V5.9z"/><path d="M12 15.4s-3-1.8-3-3.8c0-.9.7-1.6 1.6-1.6.6 0 1.1.3 1.4.8.3-.5.8-.8 1.4-.8.9 0 1.6.7 1.6 1.6 0 2-3 3.8-3 3.8z"/>',
+    home: '<path d="M3.8 10.9L12 4l8.2 6.9"/><path d="M6 9.2v10.1c0 .4.3.7.7.7h10.6c.4 0 .7-.3.7-.7V9.2"/><path d="M10 20v-4.6c0-.5.4-.9.9-.9h2.2c.5 0 .9.4.9.9V20"/>',
+    building: '<path d="M5.2 20.5V4.9c0-.8.6-1.4 1.4-1.4h7c.8 0 1.4.6 1.4 1.4v15.6"/><path d="M15 9.3h3.4c.8 0 1.4.6 1.4 1.4v9.8"/><path d="M3.5 20.5h17"/><path d="M8.6 7.5h.01M11.6 7.5h.01M8.6 11h.01M11.6 11h.01M8.6 14.5h.01M11.6 14.5h.01M17.4 13h.01M17.4 16.5h.01" stroke-width="1.9"/>',
+    recruit: '<circle cx="9.5" cy="8" r="3.6"/><path d="M3.4 20c.3-3.3 2.9-5.8 6.1-5.8s5.8 2.5 6.1 5.8"/><path d="M18.5 8.2v6M15.5 11.2h6"/>',
+    star: '<path d="M12 4l2.1 5.7 6 .2-4.8 3.7 1.7 5.8-5-3.4-5 3.4 1.7-5.8-4.8-3.7 6-.2z"/>',
+    flag: '<path d="M5.5 20.5V4"/><path d="M5.5 4.6c2-1 4-1 6 0s4 1 6.5 0v8.8c-2.5 1-4.5 1-6.5 0s-4-1-6 0"/>',
+    folder: '<path d="M3.5 7c0-.8.7-1.5 1.5-1.5h4.2l2 2.2H19c.8 0 1.5.7 1.5 1.5v8.8c0 .8-.7 1.5-1.5 1.5H5c-.8 0-1.5-.7-1.5-1.5z"/>',
+    people: '<circle cx="9" cy="8.5" r="3.1"/><path d="M3.5 19.5c.2-3 2.6-5.4 5.5-5.4s5.3 2.4 5.5 5.4"/><path d="M15.4 5.6c1.4.2 2.5 1.4 2.5 2.9s-1.1 2.7-2.5 2.9"/><path d="M17 14.3c1.9.6 3.3 2.6 3.5 5.2"/>',
+    dollar: '<path d="M12 3.5v17"/><path d="M16.3 7.6c-.6-1.4-2.2-2.3-4.3-2.3-2.5 0-4.2 1.3-4.2 3.1 0 4.3 8.6 2.4 8.6 6.8 0 1.9-1.8 3.3-4.5 3.3-2.3 0-4-1-4.6-2.5"/>',
+    briefcase: '<rect x="3.5" y="7.5" width="17" height="12" rx="1.8"/><path d="M9 7.5V5.8c0-.7.6-1.3 1.3-1.3h3.4c.7 0 1.3.6 1.3 1.3v1.7"/><path d="M3.6 12.4c5.5 2 11.3 2 16.8 0"/>',
+    document: '<path d="M13.5 3.5H6.6c-.8 0-1.4.6-1.4 1.4v14.2c0 .8.6 1.4 1.4 1.4h10.8c.8 0 1.4-.6 1.4-1.4V8.8z"/><path d="M13.5 3.5v5.3h5.3"/><path d="M8.6 12.8h6.8M8.6 16.3h4.6"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="1.8"/><path d="M3.5 9.8h17M8 3.5v3M16 3.5v3"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.2h.01M12 17.2h.01" stroke-width="2"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.3V12l3.1 2"/>',
+    check: '<path d="M19.9 9.6A8.5 8.5 0 1 1 15.6 4.3"/><path d="M8.4 11.6l3 3.1 8.4-9"/>',
+    car: '<path d="M5.3 16.5H4.1c-.3 0-.6-.3-.6-.6v-2.6c0-.8.5-1.4 1.2-1.6l1.8-.6 2-3.3c.3-.5.8-.8 1.4-.8h4.7c.5 0 1 .2 1.3.6l2.6 3.4 1.5.5c.7.2 1.1.9 1.1 1.6v2.6c0 .3-.3.6-.6.6h-1.3"/><path d="M9.3 16.5h5.4"/><circle cx="7.3" cy="16.5" r="2"/><circle cx="16.7" cy="16.5" r="2"/>',
+    umbrella: '<path d="M3.5 12.5a8.5 8.5 0 0 1 17 0c-1.2-1-3.1-1-4.3 0-1.2-1-3-1-4.2 0-1.2-1-3-1-4.2 0-1.2-1-3.1-1-4.3 0z"/><path d="M12 12.5v6c0 1.1.9 2 2 2s2-.9 2-2"/>',
+    heart: '<path d="M12 19.6C7.8 17 4.2 13.8 4.2 9.6c0-2.5 1.9-4.3 4.2-4.3 1.6 0 2.9.8 3.6 2.1.7-1.3 2-2.1 3.6-2.1 2.3 0 4.2 1.8 4.2 4.3 0 4.2-3.6 7.4-7.8 10z"/>',
+    bell: '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.4 1.4H5.1z"/><path d="M10.2 20.6c.4.5 1 .8 1.8.8s1.4-.3 1.8-.8"/>',
+    chart: '<path d="M4 4v15.4c0 .4.2.6.6.6H20"/><path d="M8.5 16.2v-4M12.5 16.2V8.4M16.5 16.2v-6"/>',
+    dot: '<circle cx="12" cy="12" r="2.4" fill="currentColor"/>',
+  };
+  const ICON_SVG_HEAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">';
+  // Emoji the app shipped with → icon keys (synced data still holds these until it is next edited)
+  const ICON_ALIASES = { '📞': 'call', '💲': 'quote', '✉': 'email', '💬': 'text', '✍': 'write', '📌': 'pin', '🛡': 'life', '🏠': 'home', '🏢': 'building', '•': 'dot' };
+  const iconKey = v => { const s = String(v ?? '').replace(/️/g, '').trim(); return ICONS[s] ? s : (ICON_ALIASES[s] || String(v ?? '')); };
+  const iconLabel = k => k.charAt(0).toUpperCase() + k.slice(1);
   // Lead stages, colored from the palette: FAFFE3 cream-white · FFDF00 yellow · green from the gradient · 0BE8DE turquoise
   const STATUSES = [
     { key: 'new',    short: 'New',          label: 'New — not worked yet',     color: '#FAFFE3', bar: '#DCE2B6', tint: '#FFFFFF' },
@@ -418,6 +478,32 @@
     return el;
   }
 
+  // An icon key (or legacy text) as an inline element: SVG for known keys, plain text otherwise.
+  function iconEl(v) {
+    const k = iconKey(v);
+    if (!ICONS[k]) return h('span', { class: 'ico txt', 'aria-hidden': 'true' }, k);
+    const el = h('span', { class: 'ico', 'aria-hidden': 'true' });
+    el.innerHTML = ICON_SVG_HEAD + ICONS[k] + '</svg>';
+    return el;
+  }
+  function iconGrid(current, onPick) {
+    const cur = iconKey(current);
+    return h('div', { class: 'icongrid' }, Object.keys(ICONS).map(k => h('button', {
+      type: 'button', class: k === cur ? 'on' : '', title: iconLabel(k), 'aria-label': iconLabel(k), 'aria-pressed': k === cur ? 'true' : 'false',
+      onclick: e => { e.stopPropagation(); onPick(k); },
+    }, iconEl(k))));
+  }
+  function iconPop(anchor, c) {
+    const p = $('#pop');
+    if (!p.hidden && p._for === 'icon:' + c.id) { hidePop(); return; }
+    p.replaceChildren(iconGrid(c.icon, k => { hidePop(); c.icon = k; save(); render(); }));
+    p.hidden = false; p._for = 'icon:' + c.id;
+    const r = anchor.getBoundingClientRect();
+    const maxLeft = window.scrollX + document.documentElement.clientWidth - p.offsetWidth - 8;
+    p.style.left = Math.max(8, Math.min(r.left + window.scrollX, maxLeft)) + 'px';
+    p.style.top = (r.bottom + window.scrollY + 6) + 'px';
+  }
+
   // ---------- state ----------
   let snap = null;      // last-saved fingerprint of every record, used to detect edits & deletions for sync
   let drawerCtx = null;
@@ -437,7 +523,7 @@
     };
   }
   const cleanList = arr => arr.filter(c => c && c.id).map((c, i) => ({
-    id: String(c.id), icon: String(c.icon ?? ''), name: String(c.name ?? 'Untitled'),
+    id: String(c.id), icon: iconKey(c.icon), name: String(c.name ?? 'Untitled'),
     pos: Number.isFinite(Number(c.pos)) ? Number(c.pos) : i, updatedAt: Number(c.updatedAt) || 0,
   })).sort((a, b) => a.pos - b.pos);
   const cleanNotes = arr => Array.isArray(arr) ? arr.filter(n => n && n.text).map(n => ({ id: String(n.id || uid()), text: String(n.text), at: Number(n.at) || Date.now() })) : [];
@@ -699,7 +785,7 @@
 
     const meta = h('div', { class: 'meta' });
     const c = catOf(it);
-    if (showCat && c) meta.append(h('span', { class: 'badge' }, `${c.icon} ${c.name}`));
+    if (showCat && c) meta.append(h('span', { class: 'badge' }, iconEl(c.icon), c.name));
     const due = !it.done && dueInfo(it.followUp);
     if (due) meta.append(h('button', { class: 'badge ' + due.cls, onclick: () => openItemDrawer(it.id) }, '↻ ' + due.label));
     if (it.notes.length) meta.append(h('button', { class: 'badge', onclick: () => openItemDrawer(it.id) }, `${it.notes.length} note${it.notes.length > 1 ? 's' : ''}`));
@@ -719,7 +805,7 @@
 
   function cardHeader(c, count, editorKind) {
     return h('div', { class: 'card-h' },
-      editable('span', 'ic', c.icon, v => { c.icon = v; save(); }),
+      h('button', { class: 'ic', title: 'Change icon', 'aria-label': 'Change icon', onclick: e => { e.stopPropagation(); iconPop(e.currentTarget, c); } }, iconEl(c.icon)),
       editable('span', 'nm', c.name, v => { if (!v) return false; c.name = v; save(); }),
       h('span', { class: 'ct' }, count),
       h('div', { class: 'spacer' }),
@@ -838,7 +924,7 @@
     chip.addEventListener('click', e => { e.stopPropagation(); statusPop(chip, l); });
     meta.append(chip);
     const line = lineOf(l);
-    if (showLine && line) meta.append(h('span', { class: 'badge' }, `${line.icon} ${line.name}`));
+    if (showLine && line) meta.append(h('span', { class: 'badge' }, iconEl(line.icon), line.name));
     if (l.source) meta.append(h('span', { class: 'badge src', title: 'Referral source' }, `via ${l.source}`));
     if (l.product) meta.append(h('span', { class: 'badge' }, l.product));
     if (num(l.premium)) meta.append(h('span', { class: 'badge' }, money(num(l.premium))));
@@ -1079,7 +1165,7 @@
     const it = byId(id); if (!it) return;
     hidePop();
     const sel = h('select', { class: 'catsel', 'aria-label': 'Category', onchange: e => { it.catId = e.target.value; save(); } },
-      state.categories.map(c => h('option', { value: c.id, selected: c.id === it.catId }, `${c.icon} ${c.name}`)));
+      state.categories.map(c => h('option', { value: c.id, selected: c.id === it.catId }, c.name)));
 
     const title = h('textarea', { class: 'dr-title', rows: 1, placeholder: 'Who / what', 'aria-label': 'Title' });
     title.value = it.title;
@@ -1123,7 +1209,7 @@
     const fields = h('div', { class: 'fgrid' },
       h('label', { class: 'field' }, h('span', {}, 'Lead type'),
         h('select', { class: 'catsel', style: 'width:100%;padding:8px 10px', onchange: e => { l.lineId = e.target.value; save(); } },
-          state.leadLines.map(c => h('option', { value: c.id, selected: c.id === l.lineId }, `${c.icon} ${c.name}`)))),
+          state.leadLines.map(c => h('option', { value: c.id, selected: c.id === l.lineId }, c.name)))),
       h('label', { class: 'field' }, h('span', {}, 'Referral source'), src),
       h('label', { class: 'field' }, h('span', {}, 'Phone / email'), input('detail', '(555) 555-5555', { inputmode: 'text' })),
       h('label', { class: 'field' }, h('span', {}, 'Product / coverage'), input('product', 'e.g. 20-yr term, auto + home, BOP')),
@@ -1167,13 +1253,14 @@
           open: x => !x.done, purge: id => { state.items = state.items.filter(x => x.catId !== id); }, noun: 'item', add: 'category' };
     const m = $('#modal');
     const list = h('div', {});
+    let picking = null; // id of the row whose icon picker is open
     const draw = () => {
       list.replaceChildren();
       const arr = cfg.get();
       arr.forEach((c, i) => {
         const count = cfg.rows().filter(x => x[cfg.field] === c.id && cfg.open(x)).length;
-        const icon = h('input', { class: 'icon-in', value: c.icon, maxlength: 4, 'aria-label': 'Icon' });
-        icon.addEventListener('input', () => { c.icon = icon.value; save(); });
+        const icon = h('button', { type: 'button', class: 'icon-btn' + (picking === c.id ? ' on' : ''), title: 'Change icon', 'aria-label': 'Change icon',
+          'aria-expanded': picking === c.id ? 'true' : 'false', onclick: () => { picking = picking === c.id ? null : c.id; draw(); } }, iconEl(c.icon));
         const name = h('input', { class: 'name-in', value: c.name, 'aria-label': 'Name' });
         name.addEventListener('input', () => { if (name.value.trim()) { c.name = name.value.trim(); save(); } });
         const move = dir => { const j = i + dir; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; save(); draw(); };
@@ -1188,6 +1275,7 @@
             cfg.set(arr.filter(x => x !== c)); cfg.purge(c.id);
             save(); draw();
           } }, '✕')));
+        if (picking === c.id) list.append(h('div', { class: 'catpick' }, iconGrid(c.icon, k => { c.icon = k; picking = null; save(); draw(); })));
       });
     };
     draw();
@@ -1197,7 +1285,7 @@
       h('div', { class: 'dr-body' }, list),
       h('div', { class: 'dr-f' },
         h('button', { class: 'btn light', onclick: () => {
-          cfg.get().push({ id: uid(), icon: '•', name: `New ${cfg.add}` }); save(); draw();
+          cfg.get().push({ id: uid(), icon: 'dot', name: `New ${cfg.add}` }); save(); draw();
           const ins = list.querySelectorAll('.name-in'); const last = ins[ins.length - 1]; last.focus(); last.select();
         } }, `+ Add ${cfg.add}`),
         h('div', { class: 'spacer' }),
