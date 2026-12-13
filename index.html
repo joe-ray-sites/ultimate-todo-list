@@ -132,7 +132,7 @@
   .d:empty::before{content:attr(data-ph);color:var(--faint)}
   .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
   .meta:empty{display:none}
-  .badge{font-size:12px;padding:1px 8px;border-radius:999px;background:#f0ede6;color:var(--muted);border:0;line-height:18px}
+  .badge{font-size:12px;padding:1px 8px;border-radius:999px;background:#f0ede6;color:var(--muted);border:0;line-height:18px;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
   .lead .badge{background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
   button.badge:hover{filter:brightness(.96)}
   .badge.over{background:var(--warn-soft)!important;color:var(--warn);font-weight:600}
@@ -151,11 +151,13 @@
   .add .plus{color:var(--faint);font-size:18px;line-height:1}
   .add input{flex:1;border:0;border-bottom:1px dashed var(--line);background:transparent;padding:6px 2px;outline:none;min-width:120px}
   .add input:focus{border-bottom-color:var(--accent)}
-  .add input.src-in{flex:.8}
+  .add input.src-in{flex:1}
   .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;max-width:860px;flex-wrap:wrap}
   .toolbar.wide{max-width:none}
   .toolbar .hint{color:var(--muted);font-size:14px}
-  .sel{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;max-width:220px}
+  .sel{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 36px 6px 14px;max-width:240px}
+  select.sel,select.catsel{-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236b665c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center/11px 8px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;cursor:pointer;outline:none}
+  select.sel:focus-visible,select.catsel:focus-visible{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,93,80,.15)}
 
   /* Lead status colors */
   .lead{border-left:6px solid var(--sb);background:var(--st)}
@@ -243,7 +245,9 @@
   .dr-h{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
   .dr-body{flex:1;overflow:auto;padding:16px 18px 24px}
   .dr-f{display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--paper)}
-  .catsel{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 8px}
+  .catsel{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 32px 6px 10px}
+  select.catsel{background-position:right 12px center}
+  .catsel.wide{width:100%;padding:8px 32px 8px 10px}
   .dr-title{width:100%;border:0;background:transparent;font-size:21px;font-weight:650;resize:none;outline:none;padding:4px 0;
     font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;overflow:hidden}
   .dr-detail{width:100%;border:0;border-bottom:1px dashed var(--line);background:transparent;outline:none;padding:6px 0;color:var(--muted)}
@@ -345,6 +349,15 @@
   .pad button.fn{border:0;background:transparent;font-size:16px;color:var(--muted)}
   .pad button:disabled{opacity:.4}
 
+  /* Tablets: let the sub-tabs drop to their own row instead of running off the edge */
+  @media (max-width:960px){
+    .nav{flex-wrap:wrap;overflow:visible}
+    .navsep{display:none}
+    .tabs{flex:1 1 100%;min-width:0}
+  }
+  @media (max-width:360px){
+    .seg button{padding:6px 11px}
+  }
   @media (max-width:640px){
     .wrap{padding:0 12px}
     .search{width:100%;order:10}
@@ -354,9 +367,27 @@
     .sseg{grid-template-columns:1fr 1fr}
     .nav{flex-wrap:wrap;overflow:visible}
     .navsep{display:none}
-    .tab{padding:6px 8px}
-    .tabs{gap:0}
-    .tab .n{margin-left:4px}
+    .tab{padding:6px 7px;font-size:14px;letter-spacing:-.005em}
+    .tabs .tab .n:not(.alert){display:none}
+    .kpis{grid-template-columns:1fr 1fr;gap:10px}
+    .kpi{padding:12px 14px}
+    .kv{font-size:24px}
+    .tabs{gap:0;flex:1 1 100%;min-width:0;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+    .tabs::-webkit-scrollbar{display:none}
+    .tabs.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+    .tabs.less{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px);mask-image:linear-gradient(90deg,transparent,#000 36px)}
+    .tabs.more.less{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
+    .tab{scroll-snap-align:start;flex:none}
+    .tab .n{margin-left:3px}
+    .tbl th,.tbl td{white-space:nowrap;padding:8px 12px}
+    .add input{min-width:96px}
+  }
+  /* Bigger touch targets on phones/tablets without changing how things look */
+  @media (pointer:coarse){
+    .sdot,.ghostbtn,.syncpill,button.badge,.schip,.iconbtn{position:relative}
+    .sdot::after,.ghostbtn::after,.syncpill::after,button.badge::after,.schip::after{content:'';position:absolute;inset:-8px -3px}
+    .sdot::after{inset:-11px}
+    button.badge{overflow:visible}
   }
   @media print{
     header.top .search,header.top .menu-wrap,.nav,.add,.row-actions,.toast,.drawer,.scrim,.modal,.pop,.toolbar{display:none!important}
@@ -842,6 +873,14 @@
   }
 
   // ---------- nav ----------
+  // On narrow screens the sub-tabs scroll sideways: fade the right edge while more are hidden, keep the current tab in view
+  const markTabs = t => { t.classList.toggle('more', t.scrollLeft + t.clientWidth < t.scrollWidth - 2); t.classList.toggle('less', t.scrollLeft > 2); };
+  const fitTabs = (t = document.querySelector('#nav .tabs')) => {
+    if (!t) return;
+    const on = t.querySelector('.tab.on');
+    if (on && t.scrollWidth > t.clientWidth) { const l = on.offsetLeft - t.offsetLeft; if (l < t.scrollLeft || l + on.offsetWidth > t.scrollLeft + t.clientWidth) t.scrollLeft = Math.max(0, l - 12); }
+    markTabs(t);
+  };
   function renderNav() {
     const nav = $('#nav');
     const openItems = state.items.filter(i => !i.done);
@@ -874,6 +913,9 @@
       tab('followups', 'Follow-ups', itemDue || itemFu.length, itemDue > 0, state.view),
       tab('completed', 'Completed', state.items.length - openItems.length, false, state.view));
     nav.replaceChildren(seg, h('span', { class: 'navsep' }), tabs);
+    // On narrow screens the sub-tabs scroll sideways: fade the edge when more are hidden, keep the current tab in view
+    tabs.addEventListener('scroll', () => markTabs(tabs), { passive: true });
+    setTimeout(() => fitTabs(tabs));
     $('#search').placeholder = { todo: 'Search to-dos…  ( / )', leads: 'Search leads & policies…  ( / )', recruits: 'Search recruits…  ( / )' }[state.section];
   }
 
@@ -1072,7 +1114,7 @@
     const badge = (text, { cls = '', title, onclick } = {}) => meta.append(h(onclick ? 'button' : 'span', { class: 'badge ' + cls, title, onclick }, text));
     if (isLead) { const line = lineOf(r); if (showGroup && line) meta.append(h('span', { class: 'badge' }, iconEl(line.icon), line.name)); }
     else { if (r.contact) badge(r.contact, { title: 'Principal / contact' }); if (r.location) badge(r.location); }
-    if (r.source) badge(`via ${r.source}`, { cls: 'src', title: 'Referral source' });
+    if (r.source) badge(`via ${r.source}`, { cls: 'src', title: `Referred by ${r.source}` });
     if (isLead && closed) {
       const tot = policyTotal(r);
       if (tot) badge(money(tot) + (r.policies.length > 1 ? ` · ${r.policies.length} policies` : ''));
@@ -1259,7 +1301,7 @@
               const tr = h('tr', { class: 'click', tabindex: '0', title: 'Open', onclick: () => openRecDrawer(P, l.id, { focus: 'policy' }),
                 onkeydown: e => { if (e.key === 'Enter') openRecDrawer(P, l.id); } },
                 h('td', { style: sv('closed') }, h('span', { class: 'rowdot' }), l.name || '(no name)'),
-                h('td', {}, line ? line.name : ''), h('td', {}, p.number || h('span', { class: 'missing' }, 'missing')),
+                h('td', {}, line ? line.name : ''), h('td', { class: 'nowrap' }, p.number || h('span', { class: 'missing' }, 'missing')),
                 h('td', {}, p.product), h('td', { class: 'nowrap' }, fmtDate(p.written)), h('td', {}, l.source),
                 h('td', { class: 'num' }, p.premium ? money(num(p.premium)) : '–'));
               return tr;
@@ -1509,7 +1551,7 @@
     if (isLead) {
       first = src;
       fields = h('div', { class: 'fgrid' },
-        field('Lead type', h('select', { class: 'catsel', style: 'width:100%;padding:8px 10px', onchange: e => { r.lineId = e.target.value; save(); } },
+        field('Lead type', h('select', { class: 'catsel wide', onchange: e => { r.lineId = e.target.value; save(); } },
           state.leadLines.map(c => h('option', { value: c.id, selected: c.id === r.lineId }, c.name)))),
         field('Referral source', src),
         field('Phone / email', input('detail', '(555) 555-5555')),
@@ -1884,6 +1926,8 @@
   }
 
   // ---------- wiring ----------
+  const todayLabel = () => new Date().toLocaleDateString(undefined, innerWidth < 520 ? { weekday: 'short', month: 'short', day: 'numeric' } : { weekday: 'long', month: 'long', day: 'numeric' });
+  addEventListener('resize', () => { $('#today').textContent = todayLabel(); fitTabs(); });
   // Every time the app is opened (or unlocked) it starts on To-Do → To work, where today's work is.
   const startView = () => { state.section = 'todo'; state.view = 'active'; };
   state = load();
@@ -1891,7 +1935,7 @@
   takeSnap();
   $('#title').replaceWith(Object.assign(editable('h1', 'title', state.title, v => { if (!v) return false; state.title = v; document.title = v; save(); }), { id: 'title', title: 'Click to rename' }));
   document.title = state.title;
-  $('#today').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  $('#today').textContent = todayLabel();
 
   $('#nav').addEventListener('click', e => {
     const s = e.target.closest('[data-section]');
@@ -2035,14 +2079,14 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { hiddenAt = Date.now(); if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; syncNow(); } return; }
     if (!isLocked() && hiddenAt && Date.now() - hiddenAt > AUTO_LOCK_MS) { lock(); return; }
-    if (!isLocked() && ymd() !== lastDay) { lastDay = ymd(); $('#today').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }); render(); }
+    if (!isLocked() && ymd() !== lastDay) { lastDay = ymd(); $('#today').textContent = todayLabel(); render(); }
     syncNow();
   });
   window.addEventListener('online', () => syncNow());
   window.addEventListener('offline', () => { if (syncOn()) setSyncStatus('offline'); });
   setInterval(() => {
     if (document.hidden) return;
-    if (!isLocked() && ymd() !== lastDay) { lastDay = ymd(); $('#today').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }); if (!drawerCtx) render(); }
+    if (!isLocked() && ymd() !== lastDay) { lastDay = ymd(); $('#today').textContent = todayLabel(); if (!drawerCtx) render(); }
     syncNow();
   }, 45000);
   setInterval(drawSyncPill, 30000);
