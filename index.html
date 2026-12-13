@@ -107,6 +107,8 @@
     padding:12px 14px 8px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
   .section-h.over{color:var(--warn)}
   .section-h.today{color:var(--amber)}
+  .duecard{grid-column:1/-1}
+  .duesub{font-size:12px;font-weight:600;color:var(--muted);padding:10px 16px 2px;text-transform:uppercase;letter-spacing:.05em}
   .section-h .tot{margin-left:auto;text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink)}
   .empty{padding:14px;color:var(--faint);font-size:14px;font-style:italic}
   .bigempty{text-align:center;color:var(--muted);padding:60px 20px}
@@ -931,14 +933,35 @@
       h('button', { class: 'ghostbtn', title: editorKind === 'lines' ? 'Edit lead types' : 'Edit categories', onclick: () => openListEditor(editorKind) }, '⋯'));
   }
 
+  const isDue = x => !!x.followUp && daysFromToday(x.followUp) <= 0;
+  const byDue = (a, b) => (isDue(b) - isDue(a)) || (isDue(a) && isDue(b) ? a.followUp.localeCompare(b.followUp) : 0);
+
+  // Lead & recruit follow-ups that are due today or overdue, shown at the top of To work.
+  function dueRecsCard(q) {
+    const groups = [PIPES.leads, PIPES.recruits].map(P => [P, P.recs()
+      .filter(r => r.status !== 'closed' && isDue(r) && recMatches(P, r, q))
+      .sort((a, b) => a.followUp.localeCompare(b.followUp) || a.createdAt - b.createdAt)]).filter(([, l]) => l.length);
+    if (!groups.length) return null;
+    const total = groups.reduce((n, [, l]) => n + l.length, 0);
+    const card = h('section', { class: 'card duecard' },
+      h('div', { class: 'section-h today' }, 'Follow-ups due', h('span', { class: 'ct badge' }, total)));
+    for (const [P, list] of groups) {
+      card.append(h('div', { class: 'duesub' }, P.key === 'leads' ? 'Leads' : 'Recruits'));
+      list.forEach(r => card.append(recRow(P, r, { showGroup: true })));
+    }
+    return card;
+  }
+
   function renderActive() {
     const q = query();
     const grid = h('div', { class: 'grid' });
     let shown = 0;
+    const due = dueRecsCard(q);
+    if (due) { grid.append(due); shown++; }
     for (const c of state.categories) {
       const open = state.items.filter(i => i.catId === c.id && !i.done && matches(i, q));
       // while searching, show scheduled items too so nothing seems to vanish
-      const items = q ? open : open.filter(i => !scheduledLater(i));
+      const items = (q ? open : open.filter(i => !scheduledLater(i))).sort(byDue);
       const later = open.length - items.length;
       if (q && !items.length) continue;
       shown++;
@@ -1861,7 +1884,10 @@
   }
 
   // ---------- wiring ----------
+  // Every time the app is opened (or unlocked) it starts on To-Do → To work, where today's work is.
+  const startView = () => { state.section = 'todo'; state.view = 'active'; };
   state = load();
+  startView();
   takeSnap();
   $('#title').replaceWith(Object.assign(editable('h1', 'title', state.title, v => { if (!v) return false; state.title = v; document.title = v; save(); }), { id: 'title', title: 'Click to rename' }));
   document.title = state.title;
@@ -1967,6 +1993,7 @@
     document.body.classList.remove('locked');
     lockSub.textContent = '';
     state = load();
+    startView();
     takeSnap();
     render();
     drawSyncPill();
