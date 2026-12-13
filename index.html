@@ -229,6 +229,23 @@
   .toast span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .toast button{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:4px 12px;font-weight:600}
 
+  /* Sync */
+  .syncpill{border:0;background:transparent;font-size:13px;color:var(--muted);padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .syncpill:hover{background:rgba(0,0,0,.05)}
+  .syncpill.off{color:var(--faint)}
+  .syncpill.ok{color:var(--accent)}
+  .syncpill.error{color:var(--warn);background:var(--warn-soft)}
+  .syncpill.offline{color:var(--amber)}
+  #syncPanel p{margin:0 0 12px}
+  #syncPanel a{color:var(--accent);font-weight:600}
+  .sync-steps{margin:0 0 4px;padding-left:22px;font-size:14px;line-height:1.55}
+  .sync-steps li{margin-bottom:4px}
+  .sync-help{color:var(--muted);font-size:13px}
+  .sync-status{font-size:14px;font-weight:600;margin-top:14px!important}
+  .sync-status.ok{color:var(--accent)}
+  .sync-status.error{color:var(--warn)}
+  .sync-status.offline{color:var(--amber)}
+
   /* Passcode lock */
   body.locked header.top, body.locked main{display:none}
   .lock{position:fixed;inset:0;z-index:100;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -293,12 +310,14 @@
     <div class="top-row">
       <h1 class="title" id="title" title="Click to rename"></h1>
       <span class="today" id="today"></span>
+      <button class="syncpill off" id="syncPill"></button>
       <div class="spacer"></div>
       <input class="search" id="search" type="search" placeholder="Search…  ( / )" autocomplete="off">
       <div class="menu-wrap">
         <button class="iconbtn" id="menuBtn" aria-label="More options">⋯</button>
         <div class="menu" id="menu">
           <button data-act="lock">🔒 Lock now</button>
+          <button data-act="sync">☁︎ Sync across devices…</button>
           <hr>
           <button data-act="cats">Edit to-do categories</button>
           <button data-act="lines">Edit lead types</button>
@@ -329,11 +348,12 @@
 (() => {
   'use strict';
   const KEY = 'ultimate-todo-list:v1';
+  // Fixed ids so every device starts with the same categories (keeps sync from duplicating them)
   const DEFAULT_CATS = [
-    ['📞', 'Call'], ['💲', 'Quote'], ['✉️', 'Email'],
-    ['💬', 'Text'], ['✍️', 'Accounts to Write'], ['📌', 'Follow-up Notes'],
+    ['cat-call', '📞', 'Call'], ['cat-quote', '💲', 'Quote'], ['cat-email', '✉️', 'Email'],
+    ['cat-text', '💬', 'Text'], ['cat-accounts', '✍️', 'Accounts to Write'], ['cat-followup', '📌', 'Follow-up Notes'],
   ];
-  const DEFAULT_LINES = [['🛡️', 'Life & Annuity'], ['🏠', 'Personal Lines'], ['🏢', 'Commercial']];
+  const DEFAULT_LINES = [['line-life', '🛡️', 'Life & Annuity'], ['line-personal', '🏠', 'Personal Lines'], ['line-commercial', '🏢', 'Commercial']];
   // Lead stages, colored from the palette: FAFFE3 cream-white · FFDF00 yellow · green from the gradient · 0BE8DE turquoise
   const STATUSES = [
     { key: 'new',    short: 'New',          label: 'New — not worked yet',     color: '#FAFFE3', bar: '#DCE2B6', tint: '#FFFFFF' },
@@ -399,27 +419,37 @@
   }
 
   // ---------- state ----------
-  let state = load();
+  let snap = null;      // last-saved fingerprint of every record, used to detect edits & deletions for sync
   let drawerCtx = null;
   const leadFilter = { status: '', source: '' };
   let leadSort = 'status';
+  let state = null; // loaded below, once every helper is defined
 
   function fresh() {
     return {
-      title: 'Top Priorities',
+      title: 'Top Priorities', titleAt: 0,
       section: 'todo', view: 'active', leadView: 'pipeline',
-      categories: DEFAULT_CATS.map(([icon, name]) => ({ id: uid(), icon, name })),
+      categories: DEFAULT_CATS.map(([id, icon, name], pos) => ({ id, icon, name, pos, updatedAt: 0 })),
       items: [],
-      leadLines: DEFAULT_LINES.map(([icon, name]) => ({ id: uid(), icon, name })),
+      leadLines: DEFAULT_LINES.map(([id, icon, name], pos) => ({ id, icon, name, pos, updatedAt: 0 })),
       leads: [],
+      deleted: {},
     };
   }
-  const cleanList = arr => arr.filter(c => c && c.id).map(c => ({ id: String(c.id), icon: String(c.icon ?? ''), name: String(c.name ?? 'Untitled') }));
+  const cleanList = arr => arr.filter(c => c && c.id).map((c, i) => ({
+    id: String(c.id), icon: String(c.icon ?? ''), name: String(c.name ?? 'Untitled'),
+    pos: Number.isFinite(Number(c.pos)) ? Number(c.pos) : i, updatedAt: Number(c.updatedAt) || 0,
+  })).sort((a, b) => a.pos - b.pos);
   const cleanNotes = arr => Array.isArray(arr) ? arr.filter(n => n && n.text).map(n => ({ id: String(n.id || uid()), text: String(n.text), at: Number(n.at) || Date.now() })) : [];
   function normalize(s) {
     const out = fresh();
     if (!s || typeof s !== 'object') return out;
     if (typeof s.title === 'string' && s.title.trim()) out.title = s.title;
+    out.titleAt = Number(s.titleAt) || 0;
+    if (s.deleted && typeof s.deleted === 'object') {
+      out.deleted = {};
+      Object.keys(s.deleted).sort().forEach(k => { const t = Number(s.deleted[k]); if (t) out.deleted[k] = t; });
+    }
     if (['todo', 'leads'].includes(s.section)) out.section = s.section;
     if (['active', 'followups', 'completed'].includes(s.view)) out.view = s.view;
     if (['pipeline', 'followups', 'books'].includes(s.leadView)) out.leadView = s.leadView;
@@ -431,6 +461,7 @@
       followUp: validDate(i.followUp), notes: cleanNotes(i.notes),
       done: !!i.done, doneAt: i.done ? (Number(i.doneAt) || Date.now()) : null,
       createdAt: Number(i.createdAt) || Date.now(),
+      updatedAt: Number(i.updatedAt) || Number(i.createdAt) || 0,
     }));
 
     if (Array.isArray(s.leadLines) && s.leadLines.length) out.leadLines = cleanList(s.leadLines);
@@ -443,7 +474,7 @@
         detail: String(l.detail ?? ''), product: String(l.product ?? ''), premium: String(l.premium ?? ''),
         status, statusAt: Number(l.statusAt) || createdAt, followUp: validDate(l.followUp), notes: cleanNotes(l.notes),
         history: Array.isArray(l.history) ? l.history.filter(x => x && ST[x.status]).map(x => ({ status: x.status, at: Number(x.at) || createdAt })) : [{ status, at: createdAt }],
-        createdAt,
+        createdAt, updatedAt: Number(l.updatedAt) || createdAt,
       };
     });
     return out;
@@ -451,10 +482,89 @@
   function load() {
     try { return normalize(JSON.parse(localStorage.getItem(KEY))); } catch { return fresh(); }
   }
-  function save() {
+  function persistLocal() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
     catch { toast('Could not save — browser storage is full or blocked'); }
+  }
+  function save() {
+    const changed = stamp();
+    persistLocal();
     renderNav();
+    if (changed) scheduleSync(2000);
+  }
+
+  // ---------- change tracking (for sync) ----------
+  function allRecs() { return [...state.categories, ...state.items, ...state.leadLines, ...state.leads]; }
+  function recKey(x) { const { updatedAt, ...rest } = x; return JSON.stringify(rest); }
+  function takeSnap() {
+    const recs = allRecs();
+    snap = { recs: new Map(recs.map(x => [x.id, recKey(x)])), notes: new Set(recs.flatMap(x => (x.notes || []).map(n => n.id))), title: state.title };
+  }
+  // Stamp edited records with updatedAt and record deletions as tombstones. Returns true if shared data changed.
+  function stamp() {
+    const now = Date.now();
+    state.categories.forEach((c, i) => { c.pos = i; });
+    state.leadLines.forEach((c, i) => { c.pos = i; });
+    let changed = false;
+    const ids = new Set(), noteIds = new Set();
+    for (const x of allRecs()) {
+      ids.add(x.id);
+      if (snap.recs.get(x.id) !== recKey(x)) { x.updatedAt = now; changed = true; }
+      if (state.deleted[x.id]) delete state.deleted[x.id];
+      for (const n of x.notes || []) { noteIds.add(n.id); if (state.deleted[n.id]) delete state.deleted[n.id]; }
+    }
+    for (const id of snap.recs.keys()) if (!ids.has(id)) { state.deleted[id] = now; changed = true; }
+    for (const id of snap.notes) if (!noteIds.has(id)) { state.deleted[id] = now; changed = true; }
+    if (state.title !== snap.title) { state.titleAt = now; changed = true; }
+    const cutoff = now - 180 * 864e5; // forget tombstones after ~6 months
+    for (const [id, t] of Object.entries(state.deleted)) if (t < cutoff) delete state.deleted[id];
+    takeSnap();
+    return changed;
+  }
+
+  const SHARED = ['title', 'titleAt', 'categories', 'items', 'leadLines', 'leads', 'deleted'];
+  const sharedOf = s => Object.fromEntries(SHARED.map(k => [k, s[k]]));
+
+  // Merge two copies record-by-record: newest edit wins, deletions win over older edits,
+  // notes are unioned so notes added on two devices are both kept.
+  function mergeShared(local, remoteRaw) {
+    const remote = normalize(remoteRaw);
+    const del = { ...remote.deleted };
+    for (const [k, v] of Object.entries(local.deleted)) del[k] = Math.max(del[k] || 0, v);
+    const keepNotes = notes => notes && notes.filter(n => !del[n.id]);
+    const pick = (p, q) => {
+      const [newer, older] = (q.updatedAt || 0) > (p.updatedAt || 0) ? [q, p] : [p, q];
+      if (!newer.notes) return { ...newer };
+      const m = new Map(newer.notes.map(n => [n.id, n]));
+      (older.notes || []).forEach(n => { if (!m.has(n.id)) m.set(n.id, n); });
+      return { ...newer, notes: keepNotes([...m.values()].sort((a, b) => a.at - b.at)) };
+    };
+    const list = (a, b) => {
+      const m = new Map();
+      for (const x of [...b, ...a]) m.set(x.id, m.has(x.id) ? pick(m.get(x.id), x) : { ...x, ...(x.notes ? { notes: keepNotes(x.notes) } : {}) });
+      return [...m.values()].filter(x => !(del[x.id] && del[x.id] >= (x.updatedAt || 0)));
+    };
+    // Same-named categories created separately on two devices collapse into one.
+    const dedupe = (groups, rows, field) => {
+      groups.sort((a, b) => a.pos - b.pos || a.id.localeCompare(b.id));
+      const byName = new Map(), remap = {}, out = [];
+      for (const g of groups) {
+        const k = g.name.trim().toLowerCase();
+        if (byName.has(k)) remap[g.id] = byName.get(k); else { byName.set(k, g.id); out.push(g); }
+      }
+      rows.forEach(r => { if (remap[r[field]]) r[field] = remap[r[field]]; });
+      return out;
+    };
+    const items = list(local.items, remote.items), leads = list(local.leads, remote.leads);
+    const categories = dedupe(list(local.categories, remote.categories), items, 'catId');
+    const leadLines = dedupe(list(local.leadLines, remote.leadLines), leads, 'lineId');
+    const byCreated = (a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id);
+    const titleSrc = remote.titleAt > local.titleAt ? remote : local;
+    return normalize({
+      section: local.section, view: local.view, leadView: local.leadView,
+      title: titleSrc.title, titleAt: titleSrc.titleAt,
+      categories, items: items.sort(byCreated), leadLines, leads: leads.sort(byCreated), deleted: del,
+    });
   }
 
   const byId = id => state.items.find(i => i.id === id);
@@ -566,12 +676,15 @@
 
   function render() {
     hidePop();
+    const a = document.activeElement;
+    const refocus = a && a.dataset && (a.dataset.add ? `[data-add="${a.dataset.add}"]` : a.dataset.addlead ? `[data-addlead="${a.dataset.addlead}"]` : null);
     let node;
     if (state.section === 'leads') node = state.leadView === 'books' ? renderBooks() : state.leadView === 'followups' ? renderLeadFollowups() : renderPipeline();
     else node = state.view === 'completed' ? renderCompleted() : state.view === 'followups' ? renderFollowups() : renderActive();
     $('#view').replaceChildren(node);
     $('#sourcesList').replaceChildren(...allSources().map(s => h('option', { value: s })));
     renderNav();
+    if (refocus) { const el = document.querySelector(refocus); if (el) el.focus({ preventScroll: true }); }
   }
 
   // ---------- to-do views ----------
@@ -1134,7 +1247,203 @@
     r.readAsText(file);
   }
 
+  // ---------- GitHub sync ----------
+  // Shared data lives in one JSON file in a private GitHub repo. Each device keeps a full local
+  // copy, pulls + merges on open / every ~45s / when coming back to the tab, and pushes edits a
+  // couple of seconds after they happen. The access token stays in this device's browser only.
+  const SYNC_KEY = 'ultimate-todo-list:sync';
+  const DEFAULT_REPO = 'joe-ray-sites/ultimate-todo-data';
+  const TOKEN_URL = 'https://github.com/settings/personal-access-tokens/new';
+  let sync = (() => { try { return JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; } catch { return {}; } })();
+  let syncTimer = null, syncing = false, syncAgain = false;
+  let syncStatus = { state: 'off', msg: '' };
+  const syncOn = () => !!(sync.token && sync.repo);
+  const saveSyncCfg = () => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); } catch {} };
+
+  const b64e = str => {
+    const bytes = new TextEncoder().encode(str); let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  };
+  const b64d = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), c => c.charCodeAt(0)));
+  const deviceName = () => { const u = navigator.userAgent;
+    return /iPad|Macintosh.*Mobile/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'iPad'
+      : /iPhone/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'browser'; };
+
+  function ghFetch(path, { method = 'GET', body, accept = 'application/vnd.github+json' } = {}) {
+    return fetch(`https://api.github.com/repos/${sync.repo}${path}`, {
+      method, cache: 'no-store',
+      headers: { Authorization: `Bearer ${sync.token}`, Accept: accept, 'X-GitHub-Api-Version': '2022-11-28', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  }
+  async function ghError(res) {
+    let detail = ''; try { detail = (await res.json()).message || ''; } catch {}
+    if (res.status === 401) return new Error('GitHub rejected the token — it may be mistyped or expired.');
+    if (res.status === 403 && /rate limit/i.test(detail)) return new Error('GitHub rate limit hit — will retry shortly.');
+    if (res.status === 403) return new Error('Token can’t write to the repo — give it Contents: Read and write.');
+    if (res.status === 404) return new Error('Repo not found, or the token doesn’t include it.');
+    return new Error(`GitHub error ${res.status}${detail ? ': ' + detail : ''}`);
+  }
+  const FILE = '/contents/data.json';
+  async function fetchRemote() {
+    const res = await ghFetch(FILE);
+    if (res.status === 404) {
+      const repo = await ghFetch('');             // is it the file or the whole repo that's missing?
+      if (!repo.ok) throw await ghError(repo);
+      return { missing: true };
+    }
+    if (!res.ok) throw await ghError(res);
+    const j = await res.json();
+    let text;
+    if (j.encoding === 'base64' && j.content) text = b64d(j.content);
+    else {                                         // files over 1 MB come back without inline content
+      const raw = await ghFetch(FILE, { accept: 'application/vnd.github.raw+json' });
+      if (!raw.ok) throw await ghError(raw);
+      text = await raw.text();
+    }
+    return { sha: j.sha, data: JSON.parse(text) };
+  }
+
+  // Busy = the user is mid-edit; applying remote changes now could clobber what they're typing.
+  function isBusy() {
+    if (drawerCtx || ($('#modal').classList.contains('open') && !$('#syncPanel'))) return true;
+    const a = document.activeElement;
+    if (!a || a === document.body || a.id === 'search') return false;
+    if (a.isContentEditable) return true;
+    return /INPUT|TEXTAREA/.test(a.tagName) && !!a.value;
+  }
+
+  function scheduleSync(ms = 2000) {
+    if (!syncOn()) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => { syncTimer = null; syncNow(); }, ms);
+    if (syncStatus.state === 'ok') setSyncStatus('pending');
+  }
+
+  async function syncNow() {
+    if (!syncOn() || isLocked()) return;
+    if (syncing) { syncAgain = true; return; }
+    if (isBusy()) { scheduleSync(3000); return; }
+    if (!navigator.onLine) { setSyncStatus('offline'); return; }
+    syncing = true; setSyncStatus('busy');
+    try {
+      for (let attempt = 0; ; attempt++) {
+        if (attempt > 4) throw new Error('Kept colliding with another device — will retry.');
+        const remote = await fetchRemote();
+        if (isBusy()) { scheduleSync(3000); setSyncStatus('pending'); return; }
+        const merged = remote.missing ? state : mergeShared(state, remote.data);
+        const mergedJson = JSON.stringify(sharedOf(merged));
+        if (mergedJson !== JSON.stringify(sharedOf(state))) {
+          state = merged; persistLocal(); takeSnap();
+          $('#title').textContent = state.title; document.title = state.title;
+          render();
+        }
+        if (!remote.missing && mergedJson === JSON.stringify(sharedOf(normalize(remote.data)))) break; // already up to date
+        const res = await ghFetch(FILE, { method: 'PUT', body: {
+          message: `Sync from ${deviceName()}`,
+          content: b64e(JSON.stringify({ app: 'ultimate-todo-list', savedAt: new Date().toISOString(), ...sharedOf(merged) })),
+          ...(remote.sha ? { sha: remote.sha } : {}),
+        } });
+        if (res.ok) break;
+        if (res.status === 409 || res.status === 422) continue; // another device saved first: pull, merge, retry
+        throw await ghError(res);
+      }
+      sync.lastSync = Date.now(); saveSyncCfg();
+      setSyncStatus('ok');
+    } catch (e) {
+      setSyncStatus(navigator.onLine ? 'error' : 'offline', e.message);
+      if (navigator.onLine) scheduleSync(60000);
+    } finally {
+      syncing = false;
+      if (syncAgain) { syncAgain = false; scheduleSync(500); }
+    }
+  }
+
+  function agoText(t) {
+    const s = Math.round((Date.now() - t) / 1000);
+    return s < 45 ? 'just now' : s < 3600 ? `${Math.round(s / 60)}m ago` : s < 86400 ? `${Math.round(s / 3600)}h ago` : fmtStamp(t);
+  }
+  function setSyncStatus(st, msg = '') { syncStatus = { state: st, msg }; drawSyncPill(); if ($('#syncPanel')) drawSyncPanel(); }
+  function drawSyncPill() {
+    const p = $('#syncPill');
+    const st = syncOn() ? syncStatus.state : 'off';
+    const text = {
+      off: '☁︎ Sync off', busy: '↻ Syncing…', pending: '↻ Saving…', offline: '☁︎ Offline — will sync',
+      error: '⚠ Sync problem', ok: `✓ Synced ${sync.lastSync ? agoText(sync.lastSync) : ''}`.trim(),
+    }[st] || '';
+    p.textContent = text;
+    p.className = 'syncpill ' + st;
+    p.title = syncStatus.msg || (st === 'off' ? 'Set up sync across your devices' : `Syncing with ${sync.repo}`);
+  }
+
+  function openSync() {
+    const m = $('#modal');
+    m.replaceChildren(
+      h('div', { class: 'dr-h' }, h('span', { class: 'mh' }, '☁︎ Sync across devices'), h('div', { class: 'spacer' }),
+        h('button', { class: 'iconbtn', 'aria-label': 'Close', onclick: closeModal }, '✕')),
+      h('div', { class: 'dr-body', id: 'syncPanel' }),
+      h('div', { class: 'dr-f', id: 'syncFoot' }));
+    drawSyncPanel();
+    hidePop(); $('#menu').classList.remove('open');
+    $('#scrim').classList.add('open');
+    m.classList.add('open');
+  }
+  function drawSyncPanel() {
+    const body = $('#syncPanel'), foot = $('#syncFoot');
+    if (!body) return;
+    const statusLine = () => {
+      const st = syncStatus.state;
+      const txt = st === 'ok' ? `Last synced ${sync.lastSync ? agoText(sync.lastSync) : ''}` : st === 'busy' ? 'Syncing…'
+        : st === 'pending' ? 'Waiting to save…' : st === 'offline' ? 'Offline — changes are saved here and will sync when you’re back online.'
+        : st === 'error' ? syncStatus.msg : '';
+      return h('p', { class: 'sync-status ' + st }, txt);
+    };
+    if (syncOn()) {
+      body.replaceChildren(
+        h('p', {}, 'This device is syncing with ', h('b', {}, sync.repo), '. Your lists and leads stay the same on every device that’s connected.'),
+        statusLine(),
+        h('p', { class: 'sync-help' }, 'Edits save to GitHub a couple of seconds after you make them, and other devices pick them up when you open the app, switch back to it, or within about a minute while it’s open.'));
+      foot.replaceChildren(
+        h('button', { class: 'btn danger', onclick: () => {
+          if (!confirm('Disconnect this device from sync? Your data stays on this device, but it will stop syncing until you enter a token again.')) return;
+          delete sync.token; saveSyncCfg(); setSyncStatus('off');
+        } }, 'Disconnect this device'),
+        h('div', { class: 'spacer' }),
+        h('button', { class: 'btn', onclick: () => syncNow() }, 'Sync now'));
+      return;
+    }
+    const repo = h('input', { value: sync.repo || DEFAULT_REPO, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
+    const token = h('input', { type: 'password', placeholder: 'github_pat_…', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
+    const connect = async () => {
+      const t = token.value.trim(), r = repo.value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$|\/$/g, '');
+      if (!t) { token.focus(); return; }
+      if (!/^[\w.-]+\/[\w.-]+$/.test(r)) { alert('Repo should look like owner/name, e.g. ' + DEFAULT_REPO); return; }
+      sync = { repo: r, token: t };
+      saveSyncCfg();
+      token.blur();
+      await syncNow();
+      if (syncStatus.state === 'error') { const msg = syncStatus.msg; delete sync.token; saveSyncCfg(); setSyncStatus('error', msg); drawSyncPanel(); }
+    };
+    token.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); connect(); } });
+    body.replaceChildren(
+      h('p', {}, 'Your to-dos and leads are saved to a private GitHub repo so your iPad, phone and computer all see the same thing. Each device needs to be connected once.'),
+      h('ol', { class: 'sync-steps' },
+        h('li', {}, 'Open ', h('a', { href: TOKEN_URL, target: '_blank', rel: 'noopener' }, 'GitHub → New fine-grained token'), '.'),
+        h('li', {}, 'Name it (e.g. “To-do sync”), pick an expiration, and set ', h('b', {}, 'Resource owner'), ' to ', h('b', {}, 'joe-ray-sites'), '.'),
+        h('li', {}, h('b', {}, 'Repository access'), ' → Only select repositories → ', h('b', {}, 'ultimate-todo-data'), '.'),
+        h('li', {}, h('b', {}, 'Permissions'), ' → Repository → ', h('b', {}, 'Contents: Read and write'), '. Nothing else is needed.'),
+        h('li', {}, 'Generate it, copy it, and paste it below. Use the same token on each of your devices.')),
+      h('label', { class: 'field' }, h('span', {}, 'Data repo'), repo),
+      h('label', { class: 'field' }, h('span', {}, 'Access token'), token),
+      statusLine(),
+      h('p', { class: 'sync-help' }, 'The token is stored only in this browser on this device. The first time you connect, anything already on this device is merged with what’s in the repo — nothing is overwritten.'));
+    foot.replaceChildren(h('div', { class: 'spacer' }), h('button', { class: 'btn ok', onclick: connect }, 'Connect & sync'));
+  }
+
   // ---------- wiring ----------
+  state = load();
+  takeSnap();
   $('#title').replaceWith(Object.assign(editable('h1', 'title', state.title, v => { if (!v) return false; state.title = v; document.title = v; save(); }), { id: 'title', title: 'Click to rename' }));
   document.title = state.title;
   $('#today').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
@@ -1157,12 +1466,18 @@
     const act = e.target.dataset.act; if (!act) return;
     $('#menu').classList.remove('open');
     if (act === 'lock') lock();
+    if (act === 'sync') openSync();
     if (act === 'cats') openListEditor('cats');
     if (act === 'lines') openListEditor('lines');
     if (act === 'print') { if (state.section === 'todo' && state.view !== 'active') { state.view = 'active'; render(); } setTimeout(() => window.print(), 50); }
     if (act === 'export') exportJson();
     if (act === 'import') $('#importFile').click();
-    if (act === 'reset' && confirm('Erase every to-do, lead, category and note on this device? This can’t be undone.')) { state = fresh(); save(); render(); }
+    if (act === 'reset' && confirm(syncOn()
+      ? 'Erase every to-do, lead, category and note — on ALL your synced devices? This can’t be undone (GitHub keeps history in the data repo).'
+      : 'Erase every to-do, lead, category and note on this device? This can’t be undone.')) {
+      const keep = { section: state.section, view: state.view, leadView: state.leadView };
+      state = { ...fresh(), ...keep, deleted: state.deleted }; save(); render();
+    }
   });
   $('#importFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) importJson(f); e.target.value = ''; });
   $('#scrim').addEventListener('click', () => { closeDrawer(); if ($('#modal').classList.contains('open')) closeModal(); });
@@ -1232,7 +1547,10 @@
     document.body.classList.remove('locked');
     lockSub.textContent = '';
     state = load();
+    takeSnap();
     render();
+    drawSyncPill();
+    syncNow();
   }
   function press(k) {
     if (Date.now() < blockedUntil) return;
@@ -1261,14 +1579,24 @@
   });
 
   // keep multiple tabs in sync
-  window.addEventListener('storage', e => { if (e.key === KEY && !isLocked() && !drawerCtx && !$('#modal').classList.contains('open')) { state = load(); render(); } });
-  // roll follow-up labels over at midnight / when coming back; auto-lock after time away
+  window.addEventListener('storage', e => {
+    if (e.key === SYNC_KEY) { try { sync = JSON.parse(e.newValue) || {}; } catch {} drawSyncPill(); return; }
+    if (e.key === KEY && !isLocked() && !drawerCtx && !$('#modal').classList.contains('open')) { state = load(); takeSnap(); render(); }
+  });
+  // roll follow-up labels over at midnight / when coming back; auto-lock after time away; sync on return
   let lastDay = ymd(), hiddenAt = 0;
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (document.hidden) { hiddenAt = Date.now(); if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; syncNow(); } return; }
     if (!isLocked() && hiddenAt && Date.now() - hiddenAt > AUTO_LOCK_MS) { lock(); return; }
     if (!isLocked() && ymd() !== lastDay) { lastDay = ymd(); render(); }
+    syncNow();
   });
+  window.addEventListener('online', () => syncNow());
+  window.addEventListener('offline', () => { if (syncOn()) setSyncStatus('offline'); });
+  setInterval(() => { if (!document.hidden) syncNow(); }, 45000);
+  setInterval(drawSyncPill, 30000);
+  $('#syncPill').addEventListener('click', openSync);
+  drawSyncPill();
 
   let unlocked = false;
   try { unlocked = sessionStorage.getItem(UNLOCK_KEY) === '1'; } catch {}

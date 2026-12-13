@@ -32,5 +32,15 @@ Color key (from the turquoise palette):
 - Tap a lead's color dot to change its stage. Closed leads move to **On the books**, grouped by month with premium totals.
 - **Where leads come from** (on the On the books tab) shows leads, open, closed and close rate per referral source. Filter the pipeline by source or stage (tap a color in the key).
 
+## Sync across devices
+Data syncs through a **private** GitHub repo (`joe-ray-sites/ultimate-todo-data`, file `data.json`).
+Each device connects once via **⋯ → Sync across devices** (or the "Sync off" pill in the header) with a fine-grained token:
+Resource owner `joe-ray-sites` → only `ultimate-todo-data` → Repository permissions → **Contents: Read and write**.
+
+- Edits push ~2 seconds after you make them; other devices pull when the app opens, when you switch back to it, and about every 45 seconds while open.
+- Changes merge record-by-record (newest edit wins, deletes propagate, notes from two devices are both kept), so editing on two devices at once doesn't lose work.
+- Works offline; changes sync when you're back online. Every sync is a commit in the data repo, so there's full history if you ever need to roll back.
+- The token is stored only in that device's browser.
+
 ## Your data
-Saved automatically in this browser's local storage (per device/browser). Use **⋯ → Export backup** to save a `.json` file and **Import backup** to restore or move it to another device. **Print / save as PDF** gives a clean two-column sheet.
+Saved automatically in this browser's local storage on each device, and synced if you've connected sync. Use **⋯ → Export backup** to save a `.json` file and **Import backup** to restore or move it to another device. **Print / save as PDF** gives a clean two-column sheet.
