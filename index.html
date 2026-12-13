@@ -313,6 +313,10 @@
   .sync-steps{margin:0 0 4px;padding-left:22px;font-size:14px;line-height:1.55}
   .sync-steps li{margin-bottom:4px}
   .sync-help{color:var(--muted);font-size:13px}
+  .sync-tip{background:var(--amber-soft, #FFF6DA);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.45}
+  .sync-setup{margin-top:6px;border-top:1px solid var(--line, rgba(0,0,0,.08));padding-top:12px;font-size:14px}
+  .sync-setup summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:13px}
+  .sync-setup[open] summary{margin-bottom:10px}
   .sync-status{font-size:14px;font-weight:600;margin-top:14px!important}
   .sync-status.ok{color:var(--accent)}
   .sync-status.error{color:var(--warn)}
@@ -1679,10 +1683,10 @@
   }
   async function ghError(res) {
     let detail = ''; try { detail = (await res.json()).message || ''; } catch {}
-    if (res.status === 401) return new Error('GitHub rejected the token — it may be mistyped or expired.');
+    if (res.status === 401) return new Error('GitHub rejected the token — it may be mistyped or expired. Check it, or ask for a new one.');
     if (res.status === 403 && /rate limit/i.test(detail)) return new Error('GitHub rate limit hit — will retry shortly.');
-    if (res.status === 403) return new Error('Token can’t write to the repo — give it Contents: Read and write.');
-    if (res.status === 404) return new Error('Repo not found, or the token doesn’t include it.');
+    if (res.status === 403) return new Error('This token can’t save changes. Ask whoever set up sync for a new one (it needs Contents: Read and write).');
+    if (res.status === 404) return new Error('This token doesn’t have access to the data. Ask whoever set up sync for a new one.');
     return new Error(`GitHub error ${res.status}${detail ? ': ' + detail : ''}`);
   }
   const FILE = '/contents/data.json';
@@ -1801,7 +1805,7 @@
     };
     if (syncOn()) {
       body.replaceChildren(
-        h('p', {}, 'This device is syncing with ', h('b', {}, sync.repo), '. Your lists and leads stay the same on every device that’s connected.'),
+        h('p', {}, 'This device is syncing with ', h('b', {}, sync.repo), '. Your to-dos, leads and recruits stay the same on every device that’s connected.'),
         statusLine(),
         h('p', { class: 'sync-help' }, 'Edits save to GitHub a couple of seconds after you make them, and other devices pick them up when you open the app, switch back to it, or within about a minute while it’s open.'));
       foot.replaceChildren(
@@ -1826,18 +1830,28 @@
       if (syncStatus.state === 'error') { const msg = syncStatus.msg; delete sync.token; saveSyncCfg(); setSyncStatus('error', msg); drawSyncPanel(); }
     };
     token.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); connect(); } });
+    const iosBrowser = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const fromHome = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
     body.replaceChildren(
-      h('p', {}, 'Your to-dos and leads are saved to a private GitHub repo so your iPad, phone and computer all see the same thing. Each device needs to be connected once.'),
+      h('p', {}, 'Connect this device so your to-dos, leads and recruits stay the same on your phone, iPad and computer.'),
       h('ol', { class: 'sync-steps' },
-        h('li', {}, 'Open ', h('a', { href: TOKEN_URL, target: '_blank', rel: 'noopener' }, 'GitHub → New fine-grained token'), '.'),
-        h('li', {}, 'Name it (e.g. “To-do sync”), pick an expiration, and set ', h('b', {}, 'Resource owner'), ' to ', h('b', {}, 'joe-ray-sites'), '.'),
-        h('li', {}, h('b', {}, 'Repository access'), ' → Only select repositories → ', h('b', {}, 'ultimate-todo-data'), '.'),
-        h('li', {}, h('b', {}, 'Permissions'), ' → Repository → ', h('b', {}, 'Contents: Read and write'), '. Nothing else is needed.'),
-        h('li', {}, 'Generate it, copy it, and paste it below. Use the same token on each of your devices.')),
-      h('label', { class: 'field' }, h('span', {}, 'Data repo'), repo),
+        h('li', {}, 'Paste the access token you were given below.'),
+        h('li', {}, 'Tap ', h('b', {}, 'Connect & sync'), '.'),
+        h('li', {}, 'Do the same once on each of your other devices.')),
+      iosBrowser && !fromHome ? h('p', { class: 'sync-tip' }, h('b', {}, 'On iPhone or iPad: '),
+        'first tap Share → ', h('b', {}, 'Add to Home Screen'), ', then open the app from that icon and connect there. The Home Screen app keeps its own data, separate from Safari.') : '',
       h('label', { class: 'field' }, h('span', {}, 'Access token'), token),
       statusLine(),
-      h('p', { class: 'sync-help' }, 'The token is stored only in this browser on this device. The first time you connect, anything already on this device is merged with what’s in the repo — nothing is overwritten.'));
+      h('p', { class: 'sync-help' }, 'The token is saved only on this device. Anything already here is merged with your synced data — nothing is overwritten.'),
+      h('details', { class: 'sync-setup' },
+        h('summary', {}, 'Setting this up? How to make a token'),
+        h('ol', { class: 'sync-steps' },
+          h('li', {}, 'Open ', h('a', { href: TOKEN_URL, target: '_blank', rel: 'noopener' }, 'GitHub → New fine-grained token'), '.'),
+          h('li', {}, 'Name it (e.g. “To-do sync”), pick an expiration, and set ', h('b', {}, 'Resource owner'), ' to ', h('b', {}, 'joe-ray-sites'), '. If GitHub marks it pending, approve it in the organization’s Settings → Personal access tokens.'),
+          h('li', {}, h('b', {}, 'Repository access'), ' → Only select repositories → ', h('b', {}, 'ultimate-todo-data'), '.'),
+          h('li', {}, h('b', {}, 'Permissions'), ' → Repository → ', h('b', {}, 'Contents: Read and write'), '. Nothing else is needed.'),
+          h('li', {}, 'Generate it and share it privately. The same token works on every device.')),
+        h('label', { class: 'field' }, h('span', {}, 'Data repo'), repo)));
     foot.replaceChildren(h('div', { class: 'spacer' }), h('button', { class: 'btn ok', onclick: connect }, 'Connect & sync'));
   }
 
